@@ -89,3 +89,33 @@ export async function pushBooking(payload: {
     return null;
   }
 }
+
+// Advisor funnel events (/advisors). The hub stores the lead and posts to
+// Discord. Never throws; returns false on failure so callers can decide
+// whether to retry (the Calendly webhook does, the application route doesn't).
+export async function pushAdvisorEvent(event: {
+  type: "application" | "booking" | "cancel";
+  email: string;
+  [key: string]: unknown;
+}): Promise<boolean> {
+  const cfg = hubConfig();
+  if (!cfg) {
+    console.error("[hub] MARKIT_HUB_URL / INTAKE_SECRET unset; advisor event dropped:", event.type);
+    return false;
+  }
+  try {
+    const res = await fetch(`${cfg.base}/api/advisor`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-intake-secret": cfg.secret },
+      body: JSON.stringify(event),
+    });
+    if (!res.ok) {
+      console.error("[hub] advisor event failed:", res.status, await res.text());
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[hub] advisor event failed:", err);
+    return false;
+  }
+}

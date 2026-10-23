@@ -20,7 +20,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { Resend } from "resend";
-import { pushBooking } from "../../lib/hub";
+import { pushBooking, pushAdvisorEvent } from "../../lib/hub";
 
 export const runtime = "nodejs";
 
@@ -59,7 +59,29 @@ interface InviteeCreated {
     cancel_url?: string;
     questions_and_answers?: QA[];
     scheduled_event?: { start_time?: string; event_type?: string; name?: string };
+    // invitee.created after a reschedule carries the invitee it replaces.
+    old_invitee?: string | null;
+    // invitee.canceled: true when the cancel is half of a reschedule.
+    rescheduled?: boolean;
+    cancellation?: { reason?: string; canceler_type?: string };
   };
+}
+
+// The advisor funnel's Calendly event (markiting.agency/advisors). Its
+// bookings go to the hub's advisor pipeline + Discord, never into the precall
+// flow below (wrong questions, wrong emails for an advisor). Matched by event
+// type URI when CALENDLY_ADVISOR_EVENT_TYPES is set, otherwise by event name.
+function isAdvisorEvent(eventTypeUri: string | undefined, name: string | undefined): boolean {
+  const uris = (process.env.CALENDLY_ADVISOR_EVENT_TYPES ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (uris.length) return Boolean(eventTypeUri && uris.includes(eventTypeUri));
+  const names = (process.env.CALENDLY_ADVISOR_EVENT_NAMES ?? "Markit ad services discovery call")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  return Boolean(name && names.includes(name.trim().toLowerCase()));
 }
 
 // Only bookings on allowlisted event types run the automation. A webhook
@@ -269,12 +291,44 @@ export async function POST(req: Request) {
     return Response.json({ ok: false, error: "Invalid JSON." }, { status: 400 });
   }
 
+  const p = event.payload ?? {};
+
+  // Advisor funnel: bookings, reschedules and cancels all go to the hub.
+  // A reschedule arrives as a cancel (rescheduled: true, ignored here) plus a
+  // new booking that carries old_invitee.
+  if (isAdvisorEvent(p.scheduled_event?.event_type, p.scheduled_event?.name)) {
+    const email = (p.email ?? "").trim().toLowerCase();
+    if (!email) return Response.json({ ok: true, skipped: "no email" });
+    console.log("[calendly] advisor event:", event.event, p.scheduled_event?.event_type);
+    let ok = true;
+    if (event.event === "invitee.created") {
+      ok = await pushAdvisorEvent({
+        type: "booking",
+        email,
+        name: (p.name ?? "").trim(),
+        callAt: p.scheduled_event?.start_time ?? null,
+        inviteeUri: p.uri ?? null,
+        rescheduleUrl: p.reschedule_url ?? null,
+        cancelUrl: p.cancel_url ?? null,
+        rescheduled: Boolean(p.old_invitee),
+      });
+    } else if (event.event === "invitee.canceled" && !p.rescheduled) {
+      ok = await pushAdvisorEvent({
+        type: "cancel",
+        email,
+        name: (p.name ?? "").trim(),
+        callAt: p.scheduled_event?.start_time ?? null,
+        reason: p.cancellation?.reason ?? null,
+      });
+    }
+    // Hub unreachable: fail so Calendly retries the delivery.
+    return ok ? Response.json({ ok: true }) : Response.json({ ok: false }, { status: 502 });
+  }
+
   // Only bookings; acknowledge everything else so Calendly does not retry.
   if (event.event !== "invitee.created") {
     return Response.json({ ok: true, skipped: event.event });
   }
-
-  const p = event.payload ?? {};
 
   // Gate on the event type BEFORE doing anything with the invitee. Bookings
   // on other calendars in the org are acknowledged and ignored.

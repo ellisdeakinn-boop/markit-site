@@ -10,6 +10,7 @@
 import { Resend } from "resend";
 import { QUESTIONS, answerText, checkReasons, type Answers } from "../../advisors/content";
 import { precallRecipients, precallFrom } from "../../lib/notify";
+import { pushAdvisorEvent } from "../../lib/hub";
 
 export const runtime = "nodejs";
 
@@ -58,8 +59,25 @@ export async function POST(req: Request) {
   ];
   const visible = rows.filter(([, v]) => v);
 
+  // CRM + Discord (hub). Runs alongside the email; neither blocks booking.
+  const hubPush = email
+    ? pushAdvisorEvent({
+        type: "application",
+        email,
+        route,
+        city: typeof body.city === "string" ? body.city.trim().slice(0, 120) : "",
+        contact: Object.fromEntries(
+          ["first_name", "last_name", "firm", "website", "email", "phone"].map((k) => [k, str(k)]),
+        ),
+        answers: Object.fromEntries(
+          QUESTIONS.map((q) => [q.q, answerText(answers, q.key)]).filter(([, v]) => v),
+        ),
+      })
+    : Promise.resolve(false);
+
   const key = process.env.RESEND_API_KEY;
   if (!key) {
+    await hubPush;
     console.error("[advisor-application] RESEND_API_KEY not set. Submission:", JSON.stringify(body));
     return Response.json({ ok: true, emailed: false });
   }
@@ -99,5 +117,6 @@ export async function POST(req: Request) {
     console.error("[advisor-application] send failed:", err, JSON.stringify(body));
   }
 
+  await hubPush;
   return Response.json({ ok: true });
 }
