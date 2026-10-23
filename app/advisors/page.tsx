@@ -90,7 +90,9 @@ export default function AdvisorsPage() {
             We&apos;ll book qualified meetings with new clients{" "}
             <span className="text-[var(--adv-brass)]">onto your calendar</span>, from just 4 hours
             of filming a month.{" "}
-            <span className="block mt-1.5 sm:mt-2 text-[var(--adv-brass)]">Or you stop paying us.</span>
+            <span className="block mt-1.5 sm:mt-2 text-[var(--adv-brass)]">
+              Or we&apos;ll pay for your ads until you do.
+            </span>
           </h1>
           <p style={d(2)} className="rise order-5 sm:order-3 mx-auto mt-7 max-w-[700px] text-[15px] sm:text-lg md:text-xl leading-relaxed text-white/80 text-balance">
             We turn that footage into Facebook and Instagram ads, check everyone against your minimum,
