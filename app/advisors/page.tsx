@@ -74,24 +74,30 @@ export default function AdvisorsPage() {
 
       {/* ---------- Hero: headline, video, CTA ---------- */}
       <section className="on-navy relative text-white bg-[var(--hero-gradient)]">
-        <div className={`${WRAP} max-w-[1100px] pt-5 sm:pt-8 lg:pt-10 pb-12 sm:pb-16 lg:pb-24 flex flex-col items-center`}>
+        <div className={`${WRAP} max-w-[1100px] pt-4 sm:pt-6 lg:pt-6 pb-12 sm:pb-16 lg:pb-24 flex flex-col items-center`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand-v2/wordmark-white.png"
             alt="Markit"
             className="order-0 h-4 sm:h-5 lg:h-6 w-auto mx-auto opacity-90"
           />
-          <div className="order-0 w-full mx-auto mt-5 sm:mt-8 h-px max-w-[1000px] bg-white/10" aria-hidden />
+          <div className="order-0 w-full mx-auto mt-3 sm:mt-4 h-px max-w-[1000px] bg-white/10" aria-hidden />
 
-          <p style={d(0)} className="rise order-1 mt-6 sm:mt-10 lg:mt-14 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--adv-brass)]">
+          <p style={d(0)} className="rise order-1 mt-3 sm:mt-5 lg:mt-5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[var(--adv-brass)]">
             For financial advisor and wealth management firms
           </p>
-          <h1 style={d(1)} className="rise order-2 mx-auto mt-4 sm:mt-5 max-w-[920px] font-serif text-[25px] sm:text-[42px] lg:text-[58px] leading-[1.05] text-balance">
-            We&apos;ll book qualified meetings with new clients{" "}
-            <span className="text-[var(--adv-brass)]">onto your calendar</span>, from just 4 hours
-            of filming a month.{" "}
-            <span className="block mt-1.5 sm:mt-2 text-[var(--adv-brass)]">
-              Or we&apos;ll pay for your ads until you do.
+          {/* Title Case (not the page's all-caps headline style), sized so the
+              whole headline ends inside the top third of the screen on desktop
+              and on a phone. */}
+          <h1
+            style={{ ...d(1), textTransform: "none", letterSpacing: "-0.015em" }}
+            className="rise order-2 mx-auto mt-2.5 sm:mt-3 max-w-[1060px] font-serif text-[20px] sm:text-[28px] lg:text-[34px] leading-[1.14] text-balance"
+          >
+            We&apos;ll Book Qualified Meetings With New Clients{" "}
+            <span className="text-[var(--adv-brass)]">Onto Your Calendar</span>, From Just 4 Hours Of
+            Filming A Month.{" "}
+            <span className="block mt-1 sm:mt-1.5 text-[var(--adv-brass)]">
+              Or We&apos;ll Pay For Your Ads Until You Do.
             </span>
           </h1>
           <p style={d(2)} className="rise order-5 sm:order-3 mx-auto mt-7 max-w-[700px] text-[15px] sm:text-lg md:text-xl leading-relaxed text-white/80 text-balance">
