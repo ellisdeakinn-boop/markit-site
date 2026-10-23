@@ -32,7 +32,7 @@ Markit is a marketing agency (Ellis Deakin + Shema Kamau, Arizona). It builds th
 Edge: media buying and creative live under one roof, so creative is tied directly to what the spend is doing. Built for businesses with an offer worth scaling.
 
 THE PROSPECT
-Runs a mentorship / info offer and is a potential Markit client. Their form answers are below. They want to sell more of their mentorship.
+A business owner and potential Markit client. Could be DTC, restaurant or hospitality, local services, coaching or info, or B2B services. Their form answers are below; read the business type from their answers and frame everything in their category's language.
 
 YOUR JOB
 Give Ellis a tight, specific call-prep brief grounded in THEIR actual answers and numbers. Diagnose where their funnel leaks, then map Markit services to closing the gap between their current revenue and their stated 90-day goal. Lead with their single biggest bottleneck.

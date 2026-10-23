@@ -119,11 +119,18 @@ export default async function BookingConfirmedPage({
     (typeof sp.invitee_full_name === "string"
       ? sp.invitee_full_name.split(" ")[0]
       : "") || "";
+  const inviteeEmail =
+    typeof sp.invitee_email === "string" ? sp.invitee_email : "";
   const eventStart =
     typeof sp.event_start_time === "string" ? sp.event_start_time : "";
   const eventType =
     typeof sp.event_type_name === "string" ? sp.event_type_name : "";
   const formatted = formatStartTime(eventStart);
+  // Personal precall page when we know who they are (webhook creates their
+  // record within seconds; /precall/start bridges the race), generic otherwise.
+  const snapshotHref = inviteeEmail
+    ? `/precall/start?e=${encodeURIComponent(inviteeEmail)}`
+    : "/pre-call-form";
 
   return (
     <section className="bg-foreground text-background">
@@ -199,12 +206,39 @@ export default async function BookingConfirmedPage({
           ))}
         </div>
 
-        {/* === 2. Due diligence framing === */}
+        {/* === 2. Pre-call snapshot CTA === */}
+
+        <div className="mt-10 rounded-2xl border border-background/15 bg-background/5 p-8 lg:p-10">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-background/50">
+                One thing before the call / 04
+              </p>
+              <h2 className="font-serif uppercase text-2xl md:text-4xl leading-[1.05] tracking-[-0.02em] mt-3">
+                Your 8 minute snapshot.
+              </h2>
+              <p className="mt-4 text-base text-background/75 leading-relaxed">
+                A short set of questions about your business, built from what
+                you told us at booking. The better your answers, the more
+                specific we can be on the call about what we would actually
+                do. Do it now while it is front of mind.
+              </p>
+            </div>
+            <Link
+              href={snapshotHref}
+              className="shrink-0 inline-flex items-center justify-center rounded-full bg-background text-foreground px-8 py-4 text-sm font-medium tracking-tight"
+            >
+              Start the snapshot
+            </Link>
+          </div>
+        </div>
+
+        {/* === 3. Due diligence framing === */}
 
         <div className="mt-24 lg:mt-32 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16">
           <div className="md:col-span-4">
             <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-background/50">
-              Before we talk / 04
+              Before we talk / 05
             </p>
           </div>
           <div className="md:col-span-8">
@@ -225,7 +259,7 @@ export default async function BookingConfirmedPage({
           </div>
         </div>
 
-        {/* === 3. FAQ accordion === */}
+        {/* === 4. FAQ accordion === */}
 
         <div className="mt-12 lg:mt-16 border-t border-background/15">
           {FAQS.map((faq, i) => (
@@ -254,12 +288,12 @@ export default async function BookingConfirmedPage({
           ))}
         </div>
 
-        {/* === 4. Real receipts === */}
+        {/* === 5. Real receipts === */}
 
         <div className="mt-24 lg:mt-32 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16 mb-10">
           <div className="md:col-span-4">
             <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-background/50">
-              Real receipts / 05
+              Real receipts / 06
             </p>
           </div>
           <div className="md:col-span-8">
@@ -282,12 +316,12 @@ export default async function BookingConfirmedPage({
           ))}
         </div>
 
-        {/* === 5. What we won't promise === */}
+        {/* === 6. What we won't promise === */}
 
         <div className="mt-24 lg:mt-32 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16 mb-10">
           <div className="md:col-span-4">
             <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-background/50">
-              What we won&apos;t promise / 06
+              What we won&apos;t promise / 07
             </p>
           </div>
           <div className="md:col-span-8">
@@ -313,7 +347,7 @@ export default async function BookingConfirmedPage({
           ))}
         </div>
 
-        {/* === 6. Reschedule / nav out === */}
+        {/* === 7. Reschedule / nav out === */}
 
         <div className="mt-24 lg:mt-32 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pt-8 border-t border-background/15">
           <div>

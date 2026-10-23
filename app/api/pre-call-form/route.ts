@@ -11,11 +11,9 @@
 import { Resend } from "resend";
 import { ALL_FIELDS, type Field } from "../../pre-call-form/fields";
 import { generateBrief, type CallBrief } from "./brief";
+import { precallRecipients, precallFrom } from "../../lib/notify";
 
 export const runtime = "nodejs";
-
-const DEFAULT_TO = "ellisdeakinn@gmail.com";
-const DEFAULT_FROM = "Markit Pre-Call <onboarding@resend.dev>";
 
 type Payload = Record<string, string | string[] | undefined>;
 
@@ -47,11 +45,8 @@ export async function POST(req: Request) {
   const contactName = asText(body.contact_name) || "Someone";
   const contactEmail = asText(body.contact_email);
 
-  const to = (process.env.PRE_CALL_NOTIFY_EMAIL ?? DEFAULT_TO)
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const from = process.env.PRE_CALL_NOTIFY_FROM ?? DEFAULT_FROM;
+  const to = precallRecipients();
+  const from = precallFrom();
 
   const key = process.env.RESEND_API_KEY;
   if (!key) {
@@ -90,7 +85,37 @@ export async function POST(req: Request) {
     return Response.json({ ok: false, error: "Could not send." }, { status: 502 });
   }
 
+  // Forward the submission to the Markit hub so a client workspace is created
+  // and the team gets a Slack ping. Awaited (so it actually runs on Vercel) but
+  // wrapped so it can never fail the prospect's submission.
+  await forwardToHub(body, brief);
+
   return Response.json({ ok: true });
+}
+
+// Server-to-server push to the hub's intake endpoint. Keeps the shared secret
+// off the client. No-ops when the hub URL or secret are not configured, so the
+// site keeps working (email-only) until both env vars are set.
+async function forwardToHub(body: Payload, brief: CallBrief | null): Promise<void> {
+  const hubUrl = process.env.MARKIT_HUB_URL;
+  const secret = process.env.INTAKE_SECRET;
+  if (!hubUrl || !secret) return;
+  try {
+    await fetch(`${hubUrl.replace(/\/$/, "")}/api/intake`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-intake-secret": secret },
+      body: JSON.stringify({
+        answers: body,
+        brief: brief ? JSON.stringify(brief) : null,
+        niche: asText(body.niche) || null,
+        // Present when the submission came through a personal /precall/<token>
+        // page; lets the hub match the client shell the booking created.
+        precallToken: asText(body.precall_token) || null,
+      }),
+    });
+  } catch (err) {
+    console.error("[pre-call] hub forward failed:", err);
+  }
 }
 
 function visibleFields(body: Payload): Array<{ field: Field; value: string }> {

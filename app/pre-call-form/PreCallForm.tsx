@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SECTIONS, ALL_FIELDS, type Field } from "./fields";
+import { SECTIONS, type Field, type Section } from "./fields";
 
 type Values = Record<string, string | string[]>;
 
@@ -10,14 +10,44 @@ const OTHER = "__other__";
 // Where the prospect lands after submitting. Set to Ellis's YouTube.
 const REDIRECT_URL = "https://www.youtube.com/@ellisdeakin";
 
-function initialValues(): Values {
+// Personalization for /precall/<token> pages. All optional: the public
+// /pre-call-form renders with none of it and behaves exactly as before.
+export interface PreCallFormProps {
+  sections?: Section[];
+  /** Known answers seeded into the inputs (name, email from the booking). */
+  prefill?: Record<string, string>;
+  /** Personal precall token; rides along in the POST so the hub matches the booking. */
+  token?: string | null;
+  /** AI-classified niche; rides along so the hub picks the right onboarding profile. */
+  niche?: string | null;
+  /** Swaps the header copy to address the prospect directly. */
+  personal?: { firstName: string; callAt: string | null } | null;
+}
+
+function initialValues(fields: Field[], prefill: Record<string, string>): Values {
   const v: Values = {};
-  for (const f of ALL_FIELDS) v[f.key] = f.type === "checkbox" ? [] : "";
+  for (const f of fields) {
+    v[f.key] = f.type === "checkbox" ? [] : prefill[f.key] ?? "";
+  }
   return v;
 }
 
-export default function PreCallForm() {
-  const [values, setValues] = useState<Values>(initialValues);
+function formatCallDate(iso: string | null): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+}
+
+export default function PreCallForm({
+  sections = SECTIONS,
+  prefill = {},
+  token = null,
+  niche = null,
+  personal = null,
+}: PreCallFormProps) {
+  const fields = sections.flatMap((s) => s.fields);
+  const [values, setValues] = useState<Values>(() => initialValues(fields, prefill));
   const [otherText, setOtherText] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
@@ -40,7 +70,7 @@ export default function PreCallForm() {
   function buildPayload(): Values {
     const payload: Values = { ...values };
     // Fold any "other" free text into the checkbox arrays.
-    for (const f of ALL_FIELDS) {
+    for (const f of fields) {
       if (f.type === "checkbox" && f.allowOther) {
         const extra = (otherText[f.key] ?? "").trim();
         const arr = Array.isArray(payload[f.key]) ? [...(payload[f.key] as string[])] : [];
@@ -49,12 +79,15 @@ export default function PreCallForm() {
         payload[f.key] = cleaned;
       }
     }
+    // Booking context rides along so the hub matches the right client shell.
+    if (token) payload.precall_token = token;
+    if (niche) payload.niche = niche;
     return payload;
   }
 
   function findMissing(payload: Values): Set<string> {
     const m = new Set<string>();
-    for (const f of ALL_FIELDS) {
+    for (const f of fields) {
       if (!f.required) continue;
       const val = payload[f.key];
       const empty = Array.isArray(val) ? val.length === 0 : !String(val).trim();
@@ -125,16 +158,20 @@ export default function PreCallForm() {
       <header className="pt-24 pb-12">
         <p className="eyebrow">Markit / Pre-Call Snapshot</p>
         <h1 className="font-serif uppercase text-4xl md:text-6xl leading-[1.03] tracking-[-0.02em] mt-4">
-          Quick business snapshot
+          {personal ? `${personal.firstName}, before our call` : "Quick business snapshot"}
         </h1>
         <p className="mt-6 text-base md:text-lg leading-relaxed text-muted max-w-xl">
-          Fill this out before our call so we come in fully prepped and spend our
-          time on your actual growth levers, not background. Takes about 8 to 10
-          minutes. Short, honest answers beat polished ones.
+          {personal
+            ? `${
+                formatCallDate(personal.callAt)
+                  ? `We talk ${formatCallDate(personal.callAt)}. `
+                  : ""
+              }This is built from what you told us at booking, so it skips what we already know. Takes about 8 minutes. Short, honest answers beat polished ones.`
+            : "Fill this out before our call so we come in fully prepped and spend our time on your actual growth levers, not background. Takes about 8 to 10 minutes. Short, honest answers beat polished ones."}
         </p>
       </header>
 
-      {SECTIONS.map((section) => (
+      {sections.map((section) => (
         <section key={section.no} className="border-t border-border-soft pt-10 mt-2 mb-2">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10">
             <div className="md:col-span-4">

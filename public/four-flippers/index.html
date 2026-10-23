@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  /* Base reset the page was designed against. */
+  :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, sans-serif; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+<title>Four Flippers Launch Pack</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column with a sticky section nav; scripts sit in "script cards" you can copy. Four Flippers brand (Outfit, navy, flipper blue). */
+:root {
+  --bg: #F7F9FC; --surface: #FFFFFF; --ink: #0F172A; --muted: #5B6880; --line: #E2E8F0;
+  --blue: #2563EB; --blue-soft: #EAF1FF; --mark: #FFF3C4; --mark-ink: #7A5A00; --good: #0F7B4F; --good-soft: #E6F6EE;
+  --font: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0B1120; --surface: #121A2E; --ink: #E7ECF5; --muted: #95A3BC; --line: #22304A;
+  --blue: #6EA0FF; --blue-soft: #16264A; --mark: #3A3014; --mark-ink: #F2D27A; --good: #5FD39C; --good-soft: #10291E; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0B1120; --surface: #121A2E; --ink: #E7ECF5; --muted: #95A3BC; --line: #22304A;
+  --blue: #6EA0FF; --blue-soft: #16264A; --mark: #3A3014; --mark-ink: #F2D27A; --good: #5FD39C; --good-soft: #10291E; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+a { color: var(--blue); }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+header.top { padding-block: 40px 28px; }
+.logo { font-weight: 800; letter-spacing: -0.055em; font-size: 26px; }
+.logo span { color: var(--blue); }
+h1 { font-size: clamp(32px, 6vw, 46px); line-height: 1.05; letter-spacing: -0.02em; margin: 18px 0 12px; text-wrap: balance; }
+.lede { color: var(--muted); font-size: 18px; max-width: 62ch; margin: 0; }
+.byline { margin-top: 14px; font-size: 14px; color: var(--muted); }
+
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14px; padding: 6px 12px; border-radius: 999px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--blue-soft); color: var(--blue); outline: none; }
+
+section { padding-block: 44px 8px; scroll-margin-top: 64px; }
+h2 { font-size: 28px; letter-spacing: -0.015em; margin: 0 0 6px; text-wrap: balance; }
+h3 { font-size: 20px; margin: 0; }
+.sub { color: var(--muted); margin: 0 0 20px; max-width: 62ch; }
+.label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
+
+/* Funnel steps */
+.flow { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-width: 0; }
+.step .label { display: block; margin-bottom: 4px; }
+.step p { margin: 6px 0 10px; color: var(--muted); font-size: 14px; }
+.step a { font-family: var(--mono); font-size: 12px; word-break: break-all; }
+
+/* Checklist */
+.todo { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.todo li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.todo input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--blue); }
+.todo b { display: block; }
+.todo span { color: var(--muted); font-size: 14px; }
+.todo li.done b { text-decoration: line-through; color: var(--muted); }
+
+/* Filming table */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Script cards */
+.script { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; margin-bottom: 18px; overflow: hidden; }
+.script-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); }
+.copy { font: 600 14px var(--font); border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+.copy:hover, .copy:focus-visible { border-color: var(--blue); color: var(--blue); outline: none; }
+.copy.ok { border-color: var(--good); color: var(--good); background: var(--good-soft); }
+.script-body { padding: 4px 18px 18px; }
+.beat { display: grid; grid-template-columns: 92px 1fr; gap: 14px; padding-top: 14px; }
+.beat .t { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 3px; font-variant-numeric: tabular-nums; }
+.beat .t em { display: block; font-style: normal; font-family: var(--font); font-weight: 700; color: var(--blue); margin-top: 2px; }
+.beat p { margin: 0 0 8px; max-width: 62ch; }
+.beat ul { margin: 0 0 8px; padding-left: 18px; max-width: 62ch; }
+.beat li { margin-bottom: 4px; }
+mark { background: var(--mark); color: var(--mark-ink); border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.note { font-size: 14px; color: var(--muted); background: var(--bg); border-radius: 12px; padding: 12px 14px; margin-top: 14px; }
+.note b { color: var(--ink); }
+@media (max-width: 520px) { .beat { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Texts */
+.texts { display: grid; gap: 10px; }
+.sms { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.sms .when { font-size: 13px; font-weight: 700; color: var(--muted); }
+.sms p { margin: 6px 0 0; background: var(--blue-soft); border-radius: 14px 14px 14px 4px; padding: 10px 14px; display: inline-block; max-width: 56ch; }
+
+.callout { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; }
+.callout p { margin: 0 0 6px; }
+.callout p:last-child { margin-bottom: 0; }
+footer { padding-block: 40px 56px; color: var(--muted); font-size: 14px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="logo">four <span>flippers</span></div>
+    <h1>Your webinar funnel, and everything we need to launch it</h1>
+    <p class="lede">The funnel is built and live. This page has what's on it, what we need from you, and every script to film. Read it top to bottom once, then use the menu to jump back to the scripts when you're filming.</p>
+    <p class="byline">From Ellis and Shema at Markit · Updated 22 October 2026</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#funnel">The funnel</a>
+    <a href="#need">What we need</a>
+    <a href="#interviews">Talk to your buyers</a>
+    <a href="#film">Filming list</a>
+    <a href="#vsl">VIP VSL</a>
+    <a href="#confirm">Confirmation videos</a>
+    <a href="#faq">FAQ videos</a>
+    <a href="#pretraining">Pre-training</a>
+    <a href="#live">On the night</a>
+    <a href="#texts">VIP texts</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="funnel">
+  <span class="label">The funnel</span>
+  <h2>3 steps, then the VIP side</h2>
+  <p class="sub">Click through each page on your phone. That's how most people will see it, coming from Instagram and ads. The videos show a photo with a play button until you film them.</p>
+  <div class="flow">
+    <div class="step"><span class="label">Step 1</span><h3>Register</h3><p>"How We Bought Over A Dozen Houses Before 20." Every button opens the sign-up pop-up, which asks their age.</p><a href="https://four-flippers-funnel.vercel.app/" target="_blank" rel="noopener">four-flippers-funnel.vercel.app</a></div>
+    <div class="step"><span class="label">Step 2</span><h3>VIP Pass, $27</h3><p>VSL at the top, then the 5 things they get. "No thanks" goes to the normal confirmation.</p><a href="https://four-flippers-funnel.vercel.app/vip" target="_blank" rel="noopener">/vip</a></div>
+    <div class="step"><span class="label">Step 3</span><h3>Confirmation</h3><p>Video, calendar, reply "yes" to the text, 2 quick questions, 8 FAQ videos.</p><a href="https://four-flippers-funnel.vercel.app/confirmation" target="_blank" rel="noopener">/confirmation</a></div>
+    <div class="step"><span class="label">VIP</span><h3>VIP onboarding + hub</h3><p>Buyers send a house and get a deal report in seconds, then open their VIP hub.</p><a href="https://four-flippers-funnel.vercel.app/confirmation-vip" target="_blank" rel="noopener">/confirmation-vip</a> · <a href="https://four-flippers-funnel.vercel.app/toolkit-ff27" target="_blank" rel="noopener">/toolkit-ff27</a></div>
+  </div>
+  <div class="callout" style="margin-top:14px">
+    <p><b>How the deal reviews work.</b> When a VIP sends in a house, the site runs the numbers, pulls how fast houses sell in that zip code, and writes a short review in your voice. They get it in seconds.</p>
+    <p>Every house lands on your shortlist at <a href="https://four-flippers-funnel.vercel.app/vip-deals" target="_blank" rel="noopener">/vip-deals</a>, ranked so the close calls are at the top. Before you go live, open it and pick 3 to break down. Ellis will send you the login key separately.</p>
+  </div>
+</section>
+
+<section id="need">
+  <span class="label">What we need from you</span>
+  <h2>Before we can turn on ads</h2>
+  <p class="sub">Tick these off as you send them over. The ticks only save on your own phone, so send each thing to Ellis as you go.</p>
+  <ul class="todo" id="todo">
+    <li><input type="checkbox" id="t1"><label for="t1"><b>The first webinar date and time</b><span>The site shows Sunday 8 November, 7pm ET as a placeholder. It's a 7 day launch, then weekly at the same time.</span></label></li>
+    <li><input type="checkbox" id="t2"><label for="t2"><b>WebinarJam details</b><span>The webinar set up in WebinarJam, plus the API key and webinar ID, so every person who registers gets their own join link.</span></label></li>
+    <li><input type="checkbox" id="t3"><label for="t3"><b>A Zoom link for the VIP Q&amp;A</b><span>A normal Zoom meeting for the 20 minutes after the training. VIPs get the link by text when the main training ends.</span></label></li>
+    <li><input type="checkbox" id="t4"><label for="t4"><b>A $27 payment link</b><span>Stripe (or Kamas) for the VIP Pass, so the button on step 2 works.</span></label></li>
+    <li><input type="checkbox" id="t5"><label for="t5"><b>Your Meta pixel and the number you'll text from</b><span>So the ads can track sign-ups and sales, and the confirmation page can show the right number.</span></label></li>
+    <li><input type="checkbox" id="t6"><label for="t6"><b>3 or 4 real deals</b><span>Area, what you bought it for, what you sold it for. They go on the sign-up page as proof. Real numbers only, nothing estimated.</span></label></li>
+    <li><input type="checkbox" id="t7"><label for="t7"><b>Your Facebook search list and first messages</b><span>The groups and keywords you really search, and what you send a seller first. These go in the VIP hub and stay hidden until you send them.</span></label></li>
+    <li><input type="checkbox" id="t8"><label for="t8"><b>Check the numbers on the page are right</b><span>The headline and proof come from your dad's Instagram: over a dozen houses in a few months, Troy's first house at 16, 4 houses in 2 months, 15 deals in one month, the Morrow and Woodstock deals. Tell us if anything's off, and send a total dollar amount if you want it in the headline.</span></label></li>
+    <li><input type="checkbox" id="t8b"><label for="t8b"><b>Abraham's OK</b><span>Troy is 16, so we need Abraham's go-ahead to use Troy's name, face and deals on the page and in ads. And if he's up for it, a 60-second video on why he taught you (there's a slot for it on the confirmation page).</span></label></li>
+    <li><input type="checkbox" id="t9"><label for="t9"><b>Check the 4 "you'll learn" points</b><span>The first step, where the money comes from (hard money, private lenders, a bank, selling to another investor), where you find houses, and the quick math. Tell us if any of these isn't how you really do it.</span></label></li>
+    <li><input type="checkbox" id="t10"><label for="t10"><b>Check the calculator numbers</b><span>It assumes 2% closing when you buy, 8% costs when you sell, $1,200 a month holding costs and the 70% rule. Tell us what you use.</span></label></li>
+    <li><input type="checkbox" id="t11"><label for="t11"><b>Film the videos below</b><span>14 in total. The list is next.</span></label></li>
+    <li><input type="checkbox" id="t12"><label for="t12"><b>Talk to 6 to 10 people</b><span>Your members, and a few people from Four Flippers Live who didn't join. The questions are in the next section. This decides what the ads say.</span></label></li>
+  </ul>
+</section>
+
+<section id="interviews">
+  <span class="label">Talk to your buyers</span>
+  <h2>The best ads come from your members' own words</h2>
+  <p class="sub">Before we spend money on ads, we need to hear from the people who already said yes, and from some who didn't. Their exact words become the hooks. 10 to 15 minutes each, on a call or FaceTime, is perfect.</p>
+
+  <article class="script" data-copy>
+    <div class="script-head"><div><h3>Questions for your members</h3><div class="meta"><span class="pill">Ask all 6</span><span class="pill">10 to 15 min each</span></div></div><button class="copy" type="button">Copy questions</button></div>
+    <div class="script-body">
+      <div class="beat"><div class="t">1</div><div><p><b>Before you joined, where were you at with real estate? What had you already tried?</b></p><ul><li>Listen for: YouTube, TikTok, courses, a parent in real estate, nothing at all.</li></ul></div></div>
+      <div class="beat"><div class="t">2</div><div><p><b>What made you actually join, and not just think about it? What was the moment?</b></p><ul><li>Then ask "why did that matter to you?" and ask it again. The second answer is usually the real one.</li></ul></div></div>
+      <div class="beat"><div class="t">3</div><div><p><b>What almost stopped you?</b></p><ul><li>Money, parents, school or work, not trusting it, thinking they were too young. Let them talk.</li></ul></div></div>
+      <div class="beat"><div class="t">4</div><div><p><b>In your own words, what do you think we're going to help you do?</b></p></div></div>
+      <div class="beat"><div class="t">5</div><div><p><b>If a friend asked you what Four Flippers is, what would you tell them?</b></p></div></div>
+      <div class="beat"><div class="t">6</div><div><p><b>Where do you want to be 6 months from now? What would that change for you?</b></p><ul><li>Push past "make money". Ask what the money is for.</li></ul></div></div>
+      <div class="beat"><div class="t">7</div><div><p><b>Where do you learn about this stuff? Who else do you follow?</b></p><ul><li>Accounts, YouTubers, podcasts, groups. This tells us where to find more people like them.</li></ul></div></div>
+      <div class="beat"><div class="t">8</div><div><p><b>How old are you, and what do you do day to day?</b></p><ul><li>School, a job, both. This is for us, never for the ads.</li></ul></div></div>
+    </div>
+  </article>
+
+  <article class="script" data-copy>
+    <div class="script-head"><div><h3>Questions for people who came to the event but didn't join</h3><div class="meta"><span class="pill">Ask 3 or 4</span><span class="pill">5 to 10 min each</span></div></div><button class="copy" type="button">Copy questions</button></div>
+    <div class="script-body">
+      <div class="beat"><div class="t">1</div><div><p><b>What made you come to Four Flippers Live?</b></p></div></div>
+      <div class="beat"><div class="t">2</div><div><p><b>What did you think of it?</b></p></div></div>
+      <div class="beat"><div class="t">3</div><div><p><b>What stopped you from joining the community?</b></p><ul><li>Don't argue or pitch. Just ask "anything else?" until they run out.</li></ul></div></div>
+      <div class="beat"><div class="t">4</div><div><p><b>What would have made it a yes?</b></p></div></div>
+    </div>
+  </article>
+
+  <div class="note"><b>How to do it:</b> ask if you can record the call, then send Ellis the recording or the transcript. Don't sell anything on these calls, you're just listening. Write down their exact words, especially anything that surprises you. "I was scared my parents would think it was a scam" beats "trust issues" every time.</div>
+</section>
+
+<section id="film">
+  <span class="label">Filming list</span>
+  <h2>14 videos, about 35 minutes of finished video</h2>
+  <p class="sub">Any of you can film any of them, and it's better if all four of you show up somewhere. A phone is fine. Upload each one as unlisted on YouTube or Vimeo and send Ellis the link.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Video</th><th>Where it goes</th><th>Length</th><th>Who should film</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#vsl">VIP Pass VSL</a></td><td>Top of the $27 page</td><td class="num">3 min</td><td>Whoever's most comfortable on camera</td></tr>
+        <tr><td><a href="#confirm-normal">Confirmation, normal</a></td><td>Confirmation page for people who skip the VIP Pass</td><td class="num">2 min</td><td>Any</td></tr>
+        <tr><td><a href="#confirm-vip">Confirmation, VIP</a></td><td>Confirmation page for VIP buyers</td><td class="num">2 min</td><td>Any, a different person from the normal one</td></tr>
+        <tr><td><a href="#faq">8 FAQ videos</a></td><td>Under the confirmation steps, both pages</td><td class="num">under 1 min each</td><td>Split them between you</td></tr>
+        <tr><td><a href="#pretraining">3 pre-training videos</a></td><td>VIP hub, watched in order</td><td class="num">5 to 8 min each</td><td>Whoever does the most Facebook deal-finding</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><b>Rules for every video:</b> talk like you're texting a friend, keep it simple, and never promise anyone they'll make money. Only use numbers that are on screen or that really happened to you. Swap the yellow bits, like <mark>[DAY]</mark>, for the real details.</div>
+</section>
+
+<section id="vsl">
+  <span class="label">Script</span>
+  <h2>VIP Pass VSL</h2>
+  <p class="sub">Plays at the top of the $27 page, straight after they register. They haven't seen the training yet. Two short parts are screen recordings, so they see exactly what they get.</p>
+  <article class="script" data-copy>
+    <div class="script-head"><div><h3>The $27 VIP Pass</h3><div class="meta"><span class="pill">About 3 min</span><span class="pill">1 person on camera</span><span class="pill">2 screen recordings</span></div></div><button class="copy" type="button">Copy script</button></div>
+    <div class="script-body">
+      <div class="beat"><div class="t">0:00<em>On camera</em></div><div><p>Hey, it's <mark>[NAME]</mark> from Four Flippers. Your seat for the training is saved, so you're good.</p><p>But before you close this page, give me 3 minutes, 'cause there's a way to get a lot more out of <mark>[DAY]</mark>.</p></div></div>
+      <div class="beat"><div class="t">0:15<em>On camera</em></div><div><p>So on the training we're going to look at real houses and work out if they're a deal.</p><p>And finding houses is the easy part. There's houses everywhere. Knowing if the one in front of you will make money or lose it is what's hard.</p><p>That's what the VIP Pass is for. It's us looking at your houses with you.</p></div></div>
+      <div class="beat"><div class="t">0:45<em>Screen</em></div><div><p>Here's how it works. You send us a house you're looking at. The address, what they're asking, what the repairs might cost, and what it'd sell for fixed up.</p><p>And in a few seconds you get a deal report back. The most you should pay, what you'd make after every cost, how fast houses sell in that zip, and our read on it. If it's a deal, if it's tight, or if you should walk away.</p></div></div>
+      <div class="beat"><div class="t">1:20<em>On camera</em></div><div><p>Then on <mark>[DAY]</mark>, we pick a few of the VIP deals and break them down live, in front of everyone.</p><p>So you could be watching us go through your own house, step by step, the same way we'd do it on ours.</p></div></div>
+      <div class="beat"><div class="t">1:45<em>On camera</em></div><div><p>And when the training ends, everyone else leaves, and VIPs stay back with us for 20 minutes. Just you and us. Ask whatever you want.</p></div></div>
+      <div class="beat"><div class="t">2:05<em>Screen</em></div><div><p>You also get 3 short videos to watch before the training, so you turn up ready.</p><p>And you get the 2 tools we use on every house. The Flip Calculator, and the Area Scorecard, where you type in a zip code and it fills in the market numbers for you.</p></div></div>
+      <div class="beat"><div class="t">2:30<em>On camera</em></div><div><p>Now, just so we're clear, none of this finds deals for you. That's what the training's for.</p><p>What it does is tell you fast if the numbers work, so you're not guessing on the biggest purchase you've ever made.</p></div></div>
+      <div class="beat"><div class="t">2:45<em>On camera</em></div><div><p>It's $27, one time. Hit the button under this video, and the first thing you'll do is send us a house.</p><p>And if not, that's all good. Your seat's still saved, and we'll see you on <mark>[DAY]</mark> at <mark>[TIME]</mark>.</p></div></div>
+      <div class="note"><b>Filming:</b> film horizontally, since it sits in a wide frame. For the deal report screen recording, use the example house: $150,000 asking, $40,000 repairs, sells for $280,000 fixed up. It comes back "Looks like a deal" with a $156,000 max offer.</div>
+    </div>
+  </article>
+</section>
+
+<section id="confirm">
+  <span class="label">Scripts</span>
+  <h2>Confirmation videos</h2>
+  <p class="sub">Two versions. The normal one is for people who skipped the VIP Pass. The VIP one is for people who just paid $27. Both have one job: get them to show up live.</p>
+
+  <article class="script" id="confirm-normal" data-copy>
+    <div class="script-head"><div><h3>Normal confirmation</h3><div class="meta"><span class="pill">About 2 min</span><span class="pill">/confirmation</span></div></div><button class="copy" type="button">Copy script</button></div>
+    <div class="script-body">
+      <div class="beat"><div class="t">0:00<em>You're in</em></div><div><p>Hey, it's <mark>[NAME]</mark> from Four Flippers. You're in for the training, so first off, good call.</p></div></div>
+      <div class="beat"><div class="t">0:10<em>The training</em></div><div><p>On <mark>[DAY]</mark> at <mark>[TIME]</mark>, we're going to show you how we took the first step, where the money for our deals came from, where we find houses, and how we check the numbers before we make an offer. Real houses, real numbers.</p></div></div>
+      <div class="beat"><div class="t">0:40<em>Why live</em></div><div><p>It's live, and that's the bit you don't want to miss. At the end we answer your questions, and if you've got a house you're looking at, we might even run the numbers on it with you.</p></div></div>
+      <div class="beat"><div class="t">1:00<em>Do this now</em></div><div><p>So before you leave this page, put it in your calendar. The button's right under this video.</p><p>Then check your texts. We just sent you one, so reply "yes" so we know you're coming, and save the number.</p><p>And scroll down and answer the 2 quick questions. It tells us where you're at, so we can make the training useful for you.</p></div></div>
+      <div class="beat"><div class="t">1:30<em>Close</em></div><div><p>And if you've got questions before then, the short videos below probably answer them. See you on <mark>[DAY]</mark>.</p></div></div>
+    </div>
+  </article>
+
+  <article class="script" id="confirm-vip" data-copy>
+    <div class="script-head"><div><h3>VIP confirmation</h3><div class="meta"><span class="pill">About 2 min</span><span class="pill">/confirmation-vip</span></div></div><button class="copy" type="button">Copy script</button></div>
+    <div class="script-body">
+      <div class="beat"><div class="t">0:00<em>Welcome</em></div><div><p>Hey, it's <mark>[NAME]</mark>. You just got the VIP Pass, so welcome in. Seriously, good call.</p></div></div>
+      <div class="beat"><div class="t">0:10<em>Send a house</em></div><div><p>First thing, right now. Scroll down and send us a house you're looking at. You'll get your deal report back in seconds. And it goes straight into the pile we pick from to break down live on <mark>[DAY]</mark>.</p><p>Don't have one yet? That's fine. Go through Facebook tonight and send one in before the training.</p></div></div>
+      <div class="beat"><div class="t">0:40<em>VIP hub</em></div><div><p>Then open your VIP hub and bookmark it. Your 3 pre-training videos are in there. Watch them in order, they're short, and they'll make <mark>[DAY]</mark> way more useful.</p><p>Your calculator and area scorecard are in there too.</p></div></div>
+      <div class="beat"><div class="t">1:05<em>Show up</em></div><div><p>Now the important bit. Put the training in your calendar, and reply "yes" to the text we just sent you.</p><p>And when the main training ends, don't leave. We'll text you the link to the VIP Q&amp;A, just for VIPs, so keep your phone close.</p></div></div>
+      <div class="beat"><div class="t">1:30<em>Close</em></div><div><p>Any questions, the short videos further down probably answer them. Otherwise, send us that house, and we'll see you <mark>[DAY]</mark> at <mark>[TIME]</mark>.</p></div></div>
+    </div>
+  </article>
+</section>
+
+<section id="faq">
+  <span class="label">Talking points</span>
+  <h2>8 FAQ videos</h2>
+  <p class="sub">Under a minute each, and they sit under the confirmation steps on both pages. Say the question out loud first, answer it in 2 or 3 sentences in your own words, then point back to showing up live.</p>
+  <article class="script" data-copy>
+    <div class="script-head"><div><h3>All 8 questions</h3><div class="meta"><span class="pill">Under 1 min each</span><span class="pill">Both confirmation pages</span></div></div><button class="copy" type="button">Copy talking points</button></div>
+    <div class="script-body">
+      <div class="beat"><div class="t">1</div><div><p><b>Where do I get the link?</b></p><ul><li>We text and email it to you.</li><li>You'll get it again the morning of, and right before we go live.</li><li>Save our number so it doesn't get lost.</li></ul></div></div>
+      <div class="beat"><div class="t">2</div><div><p><b>I didn't get the text or email.</b></p><ul><li>Check spam and promotions, and move our email to your main inbox.</li><li>Still nothing? Reply to any message from us, or text us, and we'll sort it.</li></ul></div></div>
+      <div class="beat"><div class="t">3</div><div><p><b>What if I can't make it live?</b></p><ul><li>Try hard to come live. That's when you can ask us stuff.</li><li>The replay only stays up for a couple of days.</li></ul></div></div>
+      <div class="beat"><div class="t">4</div><div><p><b>Do I need to bring anything?</b></p><ul><li>Phone or laptop, and something to write on.</li><li>Got a house you're looking at? Bring the numbers. We might run them live.</li></ul></div></div>
+      <div class="beat"><div class="t">5</div><div><p><b>How long is it?</b></p><ul><li>About an hour, plus questions at the end.</li></ul></div></div>
+      <div class="beat"><div class="t">6</div><div><p><b>Do I need money or experience to come?</b></p><ul><li>No. Most people coming haven't done a deal yet.</li><li>We'll talk about how deals get paid for on the training.</li><li>Don't promise anyone they can start with no money. Just say we'll cover it.</li></ul></div></div>
+      <div class="beat"><div class="t">7</div><div><p><b>Is this a sales pitch?</b></p><ul><li>Most of it is us teaching.</li><li>At the end we tell you about the Four Flippers community, for anyone who wants our help after.</li><li>Take it or leave it, no pressure. Saying this straight builds more trust than dodging it.</li></ul></div></div>
+      <div class="beat"><div class="t">8</div><div><p><b>Can I bring a friend?</b></p><ul><li>Yes, send them the site so they can save their own seat and get their own link.</li></ul></div></div>
+    </div>
+  </article>
+</section>
+
+<section id="pretraining">
+  <span class="label">VIP scripts</span>
+  <h2>3 pre-training videos</h2>
+  <p class="sub">VIPs get all 3 the moment they buy and watch them in order, so it still works if someone buys the day of the training. Each one teaches one small thing, then points at the live. Use your real searches and real posts. Never make up group names or examples.</p>
+
+  <article class="script" data-copy>
+    <div class="script-head"><div><h3>Video 1: Set Up Facebook To Find Deals</h3><div class="meta"><span class="pill">5 to 8 min</span><span class="pill">Screen recording</span></div></div><button class="copy" type="button">Copy script</button></div>
+    <div class="script-body">
+      <div class="beat"><div class="t">Open</div><div><p>"You're a VIP, so you get a head start. This one's about setting Facebook up so deals come to you."</p></div></div>
+      <div class="beat"><div class="t">Teach</div><div><ul><li>The kinds of groups you join and how you search for them. Show your real searches.</li><li>How you set up your profile so sellers trust you when you message.</li><li>Turning on notifications for the groups that matter, so you see posts first.</li></ul></div></div>
+      <div class="beat"><div class="t">Homework</div><div><p>Join 3 groups in your area tonight.</p></div></div>
+      <div class="beat"><div class="t">Hand-off</div><div><p>"In the next video I'll show you what a seller post looks like when they really want out. And on <mark>[DAY]</mark> we're going to go through real posts live."</p></div></div>
+    </div>
+  </article>
+
+  <article class="script" data-copy>
+    <div class="script-head"><div><h3>Video 2: What A Motivated Seller Post Looks Like</h3><div class="meta"><span class="pill">5 to 8 min</span><span class="pill">Real posts, names blurred</span></div></div><button class="copy" type="button">Copy script</button></div>
+    <div class="script-body">
+      <div class="beat"><div class="t">Open</div><div><p>"Now you've joined some groups, here's how to spot the posts worth your time."</p></div></div>
+      <div class="beat"><div class="t">Teach</div><div><ul><li>The words and signs that tell you a seller wants out fast. Use your real examples.</li><li>The posts you skip, and why.</li><li>How fast you reply, and what your first message looks like.</li></ul></div></div>
+      <div class="beat"><div class="t">Homework</div><div><p>Screenshot 2 posts that look like a motivated seller. Send one in as your deal on the VIP hub.</p></div></div>
+      <div class="beat"><div class="t">Hand-off</div><div><p>"In the last video you'll run the numbers on one. And remember, we're picking VIP deals to break down live on <mark>[DAY]</mark>."</p></div></div>
+    </div>
+  </article>
+
+  <article class="script" data-copy>
+    <div class="script-head"><div><h3>Video 3: Run Your First Numbers</h3><div class="meta"><span class="pill">5 to 8 min</span><span class="pill">VIP hub on a phone</span></div></div><button class="copy" type="button">Copy script</button></div>
+    <div class="script-body">
+      <div class="beat"><div class="t">Open</div><div><p>"Last one before the live. Now you take one house and see if it's a deal."</p></div></div>
+      <div class="beat"><div class="t">Teach</div><div><ul><li>Area Scorecard: type the zip, hit "Fill it in", add the rest.</li><li>Flip Calculator: what each box means, and where to find what it sells for fixed up (3 fixed-up sales nearby, last 6 months).</li><li>Sending it in for the deal report.</li></ul></div></div>
+      <div class="beat"><div class="t">Homework</div><div><p>Send in your best house before the training.</p></div></div>
+      <div class="beat"><div class="t">Hand-off</div><div><p>"That's the prep done. On <mark>[DAY]</mark> we put it all together live, we break down a few of your deals, and VIPs stay after for the Q&amp;A. See you at <mark>[TIME]</mark>."</p></div></div>
+    </div>
+  </article>
+</section>
+
+<section id="live">
+  <span class="label">On the night</span>
+  <h2>Running the training and the VIP Q&amp;A</h2>
+  <div class="callout">
+    <p><b>Before you go live.</b> Open the shortlist at <a href="https://four-flippers-funnel.vercel.app/vip-deals" target="_blank" rel="noopener">/vip-deals</a> and pick 3 VIP deals. The best ones to teach from are at the top.</p>
+  </div>
+  <div class="callout">
+    <p><b>The main training runs on WebinarJam.</b> Screen-share each deal from the shortlist and walk through it the way you would on your own house. Say the person's first name if they're there.</p>
+  </div>
+  <div class="callout">
+    <p><b>When you finish, say: "VIPs, check your texts, we're jumping into your room now."</b> The VIP Q&amp;A link only goes to people who bought the VIP Pass.</p>
+    <p>The VIP Q&amp;A runs on Zoom, because people can unmute and turn their cameras on. That suits a small group asking questions, and a VIP could hop on screen to talk through their own deal. Keep it to 20 minutes.</p>
+  </div>
+</section>
+
+<section id="texts">
+  <span class="label">VIP texts</span>
+  <h2>Extra texts for VIP buyers</h2>
+  <p class="sub">These go out on top of the normal reminder texts, from the same number. Short, plain, one link at most. The parts in curly brackets fill in automatically.</p>
+  <div class="texts">
+    <div class="sms"><div class="when">Right after they buy</div><p>Hey {first}, it's <mark>[NAME]</mark> from Four Flippers. Your VIP Pass is active. Your hub is here: {hub_link}. First thing: send us a house you're looking at and get your deal report.</p></div>
+    <div class="sms"><div class="when">Day after they buy, 9am ET (skipped if the live is that day)</div><p>Have you watched video 1 yet? It's 6 minutes and it'll make the live way more useful. {hub_link}</p></div>
+    <div class="sms"><div class="when">Day before the live, 6pm</div><p>We're picking the VIP deals to break down live tomorrow. If you haven't sent one in, do it tonight: {hub_link}</p></div>
+    <div class="sms"><div class="when">Day of, noon (only if they sent a deal)</div><p>Your deal on {deal_address} is in the pile for tonight. Be there at <mark>[TIME]</mark> in case we pick yours.</p></div>
+    <div class="sms"><div class="when">As the main training ends</div><p>VIP Q&amp;A is open now, just for you: {vip_qa_link}. Come straight in.</p></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Questions about any of this, message Ellis or Shema. Send each video link and each item from the checklist as you get it done, and we'll drop it into the funnel the same day.</div>
+</footer>
+
+<script>
+(function () {
+  // Copy a script card as plain text, timing marks included.
+  document.querySelectorAll("[data-copy]").forEach(function (card) {
+    var btn = card.querySelector(".copy");
+    btn.addEventListener("click", function () {
+      var title = card.querySelector("h3").innerText;
+      var lines = [title, ""];
+      card.querySelectorAll(".beat").forEach(function (b) {
+        var t = b.querySelector(".t").innerText.replace(/\n/g, " · ");
+        lines.push("[" + t + "]");
+        b.querySelectorAll("p, li").forEach(function (el) { lines.push((el.tagName === "LI" ? "- " : "") + el.innerText); });
+        lines.push("");
+      });
+      var text = lines.join("\n").trim();
+      var done = function () { var old = btn.textContent; btn.textContent = "Copied"; btn.classList.add("ok"); setTimeout(function () { btn.textContent = old; btn.classList.remove("ok"); }, 1600); };
+      var fallback = function () {
+        var r = document.createRange(); r.selectNodeContents(card.querySelector(".script-body"));
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press copy";
+      };
+      try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+    });
+  });
+
+  // Checklist ticks, remembered on this device only.
+  var KEY = "ff-launch-todo";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  document.querySelectorAll("#todo input").forEach(function (box) {
+    var li = box.closest("li");
+    if (saved[box.id]) { box.checked = true; li.classList.add("done"); }
+    box.addEventListener("change", function () {
+      li.classList.toggle("done", box.checked);
+      saved[box.id] = box.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
