@@ -142,6 +142,25 @@ export const ADV_THEME = `
   pointer-events: none;
 }
 
+/* Same shine as the brass button, on brass headline text: a light band
+   sweeps across the letters on the button's 4.2s cycle. */
+.adv .text-shine {
+  background-image: linear-gradient(100deg, var(--adv-brass) 0%, var(--adv-brass) 36%, #fff7e6 50%, var(--adv-brass) 64%, var(--adv-brass) 100%);
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: advTextShine 4.2s linear infinite;
+}
+@keyframes advTextShine {
+  0%, 50% { background-position: 100% 0; }
+  100% { background-position: 0% 0; }
+}
+
 @keyframes advPulse {
   0% { box-shadow: 0 0 0 0 rgba(198, 161, 91, 0.55); }
   70% { box-shadow: 0 0 0 16px rgba(198, 161, 91, 0); }
@@ -155,6 +174,7 @@ export const ADV_THEME = `
 
 @media (prefers-reduced-motion: reduce) {
   .adv .rise, .adv .cta-shine::after, .adv .cta-pulse { animation: none !important; }
+  .adv .text-shine { animation: none !important; background-position: 100% 0 !important; }
   .adv .cta-arrow, .adv .lift { transition: none !important; }
 }
 

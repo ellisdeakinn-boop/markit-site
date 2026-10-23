@@ -94,9 +94,9 @@ export default function AdvisorsPage() {
             className="rise order-2 mx-auto mt-2.5 sm:mt-3 max-w-[1060px] font-serif text-[20px] sm:text-[28px] lg:text-[34px] leading-[1.14] text-balance"
           >
             We&apos;ll Book Qualified Meetings With New Clients{" "}
-            <span className="text-[var(--adv-brass)]">Onto Your Calendar</span>, From Just 4 Hours Of
+            <span className="text-shine">Onto Your Calendar</span>, From Just 4 Hours Of
             Filming A Month.{" "}
-            <span className="block mt-1 sm:mt-1.5 text-[var(--adv-brass)]">
+            <span className="text-shine block mt-1 sm:mt-1.5 w-fit mx-auto">
               Or We&apos;ll Pay For Your Ads Until We Do.
             </span>
           </h1>
@@ -150,14 +150,21 @@ export default function AdvisorsPage() {
             The ad finds them. The form screens them. Your calendar fills.
           </h2>
 
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-px bg-white/12 border border-white/12">
+          {/* Three raised step cards: brass top bar, numbered badge, larger type. */}
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
             {STEPS.map((s, i) => (
-              <div key={s.k} data-reveal style={d(i)} className="bg-[var(--brand-blue)] px-7 py-9 flex flex-col items-center">
-                <span className="font-serif text-[36px] leading-none text-[var(--adv-brass)]">
-                  {["I", "II", "III"][i]}
+              <div
+                key={s.k}
+                data-reveal
+                style={d(i)}
+                className="lift relative overflow-hidden rounded-[14px] border border-white/15 bg-white/[0.07] px-7 pt-10 pb-9 flex flex-col items-center shadow-[0_24px_50px_-28px_rgba(0,0,0,0.75)] hover:-translate-y-1 hover:border-[var(--adv-brass)]/60 transition-[transform,border-color] duration-300"
+              >
+                <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-[var(--adv-brass)]" />
+                <span className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[var(--adv-brass)] text-[var(--adv-navy-deep)] font-serif text-[22px] leading-none shadow-[0_0_0_6px_rgba(198,161,91,0.18)]">
+                  {i + 1}
                 </span>
-                <p className="font-serif text-[18px] mt-4">{s.t}</p>
-                <p className="text-[14px] text-white/75 mt-3 leading-relaxed">{s.d}</p>
+                <p className="font-serif text-[20px] md:text-[22px] leading-tight mt-6">{s.t}</p>
+                <p className="text-[15px] md:text-[16px] text-white/85 mt-4 leading-relaxed">{s.d}</p>
               </div>
             ))}
           </div>
