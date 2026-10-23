@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import AdvisorApplication from "./AdvisorApplication";
+import ApplyModal from "./ApplyModal";
 import TenYearCalc from "./TenYearCalc";
 import VslPlayer from "./VslPlayer";
 import StickyApply from "./StickyApply";
@@ -298,7 +298,7 @@ export default function AdvisorsPage() {
         </div>
       </section>
 
-      {/* ---------- Apply (application + calendar, one step) ---------- */}
+      {/* ---------- Final CTA (the application itself opens in ApplyModal) ---------- */}
       <section id="apply" className="on-navy bg-[var(--brand-blue)] text-white scroll-mt-4">
         <div className={`${WRAP} max-w-[880px] py-14 md:py-20 lg:py-28`}>
           <Eyebrow light>Apply</Eyebrow>
@@ -321,8 +321,8 @@ export default function AdvisorsPage() {
               years in the Navy, then left to build marketing systems that move money.
             </p>
           </div>
-          <div data-reveal className="mt-12 text-left">
-            <AdvisorApplication />
+          <div className="mt-10">
+            <ApplyCTA variant="brass" />
           </div>
         </div>
       </section>
@@ -355,6 +355,7 @@ export default function AdvisorsPage() {
       </footer>
 
       <StickyApply />
+      <ApplyModal />
       <Reveal />
     </div>
   );
