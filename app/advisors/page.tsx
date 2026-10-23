@@ -97,7 +97,7 @@ export default function AdvisorsPage() {
             <span className="text-[var(--adv-brass)]">Onto Your Calendar</span>, From Just 4 Hours Of
             Filming A Month.{" "}
             <span className="block mt-1 sm:mt-1.5 text-[var(--adv-brass)]">
-              Or We&apos;ll Pay For Your Ads Until You Do.
+              Or We&apos;ll Pay For Your Ads Until We Do.
             </span>
           </h1>
           <p style={d(2)} className="rise order-5 sm:order-3 mx-auto mt-7 max-w-[700px] text-[15px] sm:text-lg md:text-xl leading-relaxed text-white/80 text-balance">
