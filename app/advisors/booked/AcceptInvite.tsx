@@ -47,7 +47,7 @@ export function AcceptInviteDesktop() {
           <p className="font-serif text-[20px] leading-snug">{SUBJECT}</p>
           <div className="mt-3 flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/founders/ellis.jpg" alt="" className="w-8 h-8 rounded-full object-cover object-[50%_30%]" />
+            <img src="/advisors/ellis-headshot.jpg" alt="" className="w-8 h-8 rounded-full object-cover object-[50%_22%]" />
             <span className="text-sm text-black/70">{FROM}</span>
           </div>
           <div className="mt-6 rounded-[8px] border border-[var(--border)] p-5">
@@ -77,7 +77,7 @@ export function AcceptInviteMobile() {
         <p className="mt-2 font-serif text-[16px] leading-snug">{SUBJECT}</p>
         <div className="mt-3 flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/founders/ellis.jpg" alt="" className="w-7 h-7 rounded-full object-cover object-[50%_30%]" />
+          <img src="/advisors/ellis-headshot.jpg" alt="" className="w-7 h-7 rounded-full object-cover object-[50%_22%]" />
           <span className="text-[13px] text-black/70">{FROM}</span>
         </div>
         <div className="mt-5 rounded-[10px] border border-[var(--border)] p-4">

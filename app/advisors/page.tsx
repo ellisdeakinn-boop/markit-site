@@ -312,9 +312,9 @@ export default function AdvisorsPage() {
           <div data-reveal style={d(3)} className="mt-8 flex flex-col items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/founders/ellis.jpg"
-              alt=""
-              className="w-16 h-16 rounded-full object-cover object-[50%_30%] border border-[var(--adv-brass)]"
+              src="/advisors/ellis-headshot.jpg"
+              alt="Ellis Deakin"
+              className="w-20 h-20 rounded-full object-cover object-[50%_22%] border border-[var(--adv-brass)]"
             />
             <p className="text-sm text-white/75 max-w-[380px] leading-relaxed">
               <span className="text-white font-medium">Ellis Deakin</span>, co-founder. Spent six
