@@ -87,10 +87,10 @@ export default function AdvisorsPage() {
             For financial advisor and wealth management firms
           </p>
           <h1 style={d(1)} className="rise order-2 mx-auto mt-4 sm:mt-5 max-w-[920px] font-serif text-[25px] sm:text-[42px] lg:text-[58px] leading-[1.05] text-balance">
-            This is how we book qualified meetings with new clients onto your calendar{" "}
-            <span className="block mt-1.5 sm:mt-2 text-[var(--adv-brass)]">
-              with just 4 hours of filming a month.
-            </span>
+            We&apos;ll book qualified meetings with new clients{" "}
+            <span className="text-[var(--adv-brass)]">onto your calendar</span>, from just 4 hours
+            of filming a month.{" "}
+            <span className="block mt-1.5 sm:mt-2 text-[var(--adv-brass)]">Or you stop paying us.</span>
           </h1>
           <p style={d(2)} className="rise order-5 sm:order-3 mx-auto mt-7 max-w-[700px] text-[15px] sm:text-lg md:text-xl leading-relaxed text-white/80 text-balance">
             We turn that footage into Facebook and Instagram ads, check everyone against your minimum,
