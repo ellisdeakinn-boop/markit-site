@@ -75,7 +75,7 @@ function summaryLine(a: Answers, route: Route, firm: string): string {
 }
 
 const inputCls =
-  "w-full rounded-[4px] border border-[var(--border)] bg-white px-4 py-3 text-base text-black placeholder:text-black/35 focus:outline-none focus:border-[var(--brand-blue)] focus:ring-4 focus:ring-[var(--brand-blue)]/15";
+  "w-full rounded-[10px] border border-[var(--border)] bg-white px-4 py-3 text-base text-black placeholder:text-black/35 shadow-[0_1px_2px_rgba(16,24,40,0.06)] transition-shadow focus:outline-none focus:border-[var(--brand-blue)]";
 
 export default function AdvisorApplication() {
   const router = useRouter();
@@ -238,7 +238,7 @@ export default function AdvisorApplication() {
   const showBack = !(phase === "questions" && step === 0) && phase !== "calendar" && phase !== "booked";
 
   return (
-    <div className="rounded-[8px] bg-white text-black overflow-hidden shadow-[0_30px_70px_-40px_rgba(0,0,0,0.6)]">
+    <div className="adv-form rounded-[16px] bg-white text-black overflow-hidden shadow-[0_24px_60px_-24px_rgba(0,0,0,0.45)]">
       <div className="h-1 bg-[var(--brand-fog)]" aria-hidden>
         <div
           className="h-full bg-[var(--brand-blue)] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -260,7 +260,7 @@ export default function AdvisorApplication() {
             <button
               type="button"
               onClick={back}
-              className="absolute left-0 font-mono text-[11px] uppercase tracking-[0.08em] text-black/50 hover:text-black"
+              className="absolute left-0 text-sm text-black/55 hover:text-black"
             >
               ← Back
             </button>
@@ -273,7 +273,7 @@ export default function AdvisorApplication() {
             <p
               ref={headRef}
               tabIndex={-1}
-              className="mx-auto font-serif text-2xl md:text-3xl leading-[1.2] tracking-[-0.02em] max-w-2xl outline-none text-balance"
+              className="mx-auto font-serif text-[22px] md:text-[26px] leading-snug max-w-2xl outline-none text-balance"
             >
               {QUESTIONS[step].q}
             </p>
@@ -283,7 +283,8 @@ export default function AdvisorApplication() {
                   key={o}
                   type="button"
                   onClick={() => choose(i)}
-                  className={`lift group flex items-center justify-between gap-4 rounded-[4px] border px-5 py-4 text-left text-base transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--brand-blue)]/25 ${
+                  aria-pressed={answers[QUESTIONS[step].key] === i}
+                  className={`adv-opt group flex items-center justify-between gap-4 rounded-[12px] border bg-white px-5 py-4 text-left text-[16px] leading-snug focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--brand-blue)]/25 ${
                     answers[QUESTIONS[step].key] === i
                       ? "border-[var(--brand-blue)] bg-[var(--brand-blue)]/[0.06]"
                       : "border-[var(--border)] hover:border-[var(--brand-blue)]"
@@ -292,7 +293,7 @@ export default function AdvisorApplication() {
                   <span>{o}</span>
                   <span
                     aria-hidden
-                    className="font-mono text-[11px] text-black/30 group-hover:text-[var(--brand-blue)]"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-black/10 text-[12px] font-medium text-black/40 group-hover:border-[var(--brand-blue)] group-hover:text-[var(--brand-blue)]"
                   >
                     {String.fromCharCode(65 + i)}
                   </span>
@@ -313,7 +314,7 @@ export default function AdvisorApplication() {
             <p
               ref={headRef}
               tabIndex={-1}
-              className="font-serif text-2xl md:text-3xl leading-[1.2] outline-none"
+              className="font-serif text-[22px] md:text-[26px] leading-snug outline-none"
             >
               Which city and state is your office in?
             </p>
@@ -343,7 +344,7 @@ export default function AdvisorApplication() {
             <p
               ref={headRef}
               tabIndex={-1}
-              className="font-serif text-2xl md:text-3xl leading-[1.2] outline-none"
+              className="font-serif text-[22px] md:text-[26px] leading-snug outline-none"
             >
               Where should we send your confirmation?
             </p>
@@ -396,7 +397,7 @@ export default function AdvisorApplication() {
             <p
               ref={headRef}
               tabIndex={-1}
-              className="font-serif text-2xl md:text-3xl leading-[1.2] outline-none"
+              className="font-serif text-[22px] md:text-[26px] leading-snug outline-none"
             >
               Pick a time with Ellis
             </p>
@@ -456,7 +457,7 @@ export default function AdvisorApplication() {
             <p
               ref={headRef}
               tabIndex={-1}
-              className="font-serif text-2xl md:text-3xl leading-[1.2] outline-none"
+              className="font-serif text-[22px] md:text-[26px] leading-snug outline-none"
             >
               Thanks for your time.
             </p>

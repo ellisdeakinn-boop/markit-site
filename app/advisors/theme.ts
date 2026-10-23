@@ -48,6 +48,36 @@ export const ADV_THEME = `
 .adv .eyebrow { color: var(--muted); text-transform: uppercase; }
 .adv .cta-glow { white-space: nowrap; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; font-size: 14px; }
 .adv .font-variant-figures { font-variant-numeric: tabular-nums; }
+/* The application (in the pop-up): built for reading, not for headlines.
+   Normal sentence case, normal tracking, soft shadows and a blue glow. */
+.adv .adv-form .font-serif {
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.adv .adv-form .eyebrow,
+.adv .adv-form .font-mono,
+.adv .adv-form .cta-glow {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.adv .adv-form .eyebrow { font-size: 13px; font-weight: 500; }
+.adv .adv-form .cta-glow { font-size: 15px; font-weight: 600; }
+.adv .adv-form .adv-opt {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.06);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+.adv .adv-form .adv-opt:hover {
+  box-shadow: 0 0 0 4px rgba(0, 116, 255, 0.10), 0 6px 16px -6px rgba(0, 116, 255, 0.35);
+  transform: translateY(-1px);
+}
+.adv .adv-form .adv-opt[aria-pressed="true"] {
+  box-shadow: 0 0 0 4px rgba(0, 116, 255, 0.16), 0 8px 20px -8px rgba(0, 116, 255, 0.45);
+}
+.adv .adv-form input:focus {
+  box-shadow: 0 0 0 4px rgba(0, 116, 255, 0.14);
+}
+
 
 /* Buttons: square-ish, calm hover. Replaces the site's blue glow. */
 .adv .cta-glow { border-radius: 6px; }

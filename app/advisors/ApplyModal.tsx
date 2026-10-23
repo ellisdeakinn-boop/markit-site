@@ -74,7 +74,7 @@ export default function ApplyModal() {
               className="w-9 h-9 rounded-full object-cover object-[50%_30%] border border-[var(--adv-brass)] shrink-0"
             />
             <div className="min-w-0 text-left">
-              <p className="font-serif text-[16px] sm:text-[18px] leading-tight truncate">
+              <p className="text-[16px] sm:text-[17px] font-semibold leading-tight truncate">
                 See the ads we&apos;d write for your firm
               </p>
               <p className="text-[12px] text-white/65 truncate">
