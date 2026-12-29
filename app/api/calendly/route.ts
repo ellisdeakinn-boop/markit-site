@@ -21,6 +21,9 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { Resend } from "resend";
 import { pushBooking, pushAdvisorEvent } from "../../lib/hub";
+import { syncAdvisorContact, bookingFields, findAdvisorContact } from "../../lib/ghl";
+import { sendMetaEvents } from "../../lib/meta-capi";
+import { scheduleEventId } from "../../advisors/meta-ids";
 
 export const runtime = "nodejs";
 
@@ -58,7 +61,13 @@ interface InviteeCreated {
     reschedule_url?: string;
     cancel_url?: string;
     questions_and_answers?: QA[];
-    scheduled_event?: { start_time?: string; event_type?: string; name?: string };
+    timezone?: string;
+    scheduled_event?: {
+      start_time?: string;
+      event_type?: string;
+      name?: string;
+      location?: { join_url?: string };
+    };
     // invitee.created after a reschedule carries the invitee it replaces.
     old_invitee?: string | null;
     // invitee.canceled: true when the cancel is half of a reschedule.
@@ -77,11 +86,14 @@ function isAdvisorEvent(eventTypeUri: string | undefined, name: string | undefin
     .map((s) => s.trim())
     .filter(Boolean);
   if (uris.length) return Boolean(eventTypeUri && uris.includes(eventTypeUri));
+  // Compare letters and digits only, so "Markit - Ad Services Discovery Call"
+  // (the live event's name) matches "Markit ad services discovery call".
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
   const names = (process.env.CALENDLY_ADVISOR_EVENT_NAMES ?? "Markit ad services discovery call")
     .split(",")
-    .map((s) => s.trim().toLowerCase())
+    .map(norm)
     .filter(Boolean);
-  return Boolean(name && names.includes(name.trim().toLowerCase()));
+  return Boolean(name && names.includes(norm(name)));
 }
 
 // Only bookings on allowlisted event types run the automation. A webhook
@@ -301,6 +313,63 @@ export async function POST(req: Request) {
     if (!email) return Response.json({ ok: true, skipped: "no email" });
     console.log("[calendly] advisor event:", event.event, p.scheduled_event?.event_type);
     let ok = true;
+    // GHL: a new booking tags advisor-booked (starts the pre-call emails). A
+    // reschedule tags advisor-rescheduled instead, whose workflow ends the old
+    // run before restarting it, so the old call time never sends anything. A
+    // cancel tags advisor-cancelled. GHL failures are logged, never retried:
+    // the hub push below decides whether Calendly retries.
+    const [first, ...rest] = (p.name ?? "").trim().split(/\s+/);
+    if (event.event === "invitee.created" && p.scheduled_event?.start_time) {
+      await syncAdvisorContact({
+        email,
+        firstName: first || undefined,
+        lastName: rest.join(" ") || undefined,
+        timezone: p.timezone ?? undefined,
+        fields: bookingFields({
+          callAt: p.scheduled_event.start_time,
+          timezone: p.timezone ?? null,
+          joinUrl: p.scheduled_event.location?.join_url ?? null,
+          manageUrl: p.reschedule_url ?? null,
+        }),
+        removeTags: p.old_invitee
+          ? ["advisor-booked", "advisor-precall", "advisor-cancelled"]
+          : ["advisor-cancelled", "advisor-no-show"],
+        addTags: [p.old_invitee ? "advisor-rescheduled" : "advisor-booked"],
+      });
+      // Conversions API Schedule: new bookings from fit applicants only, like
+      // the pixel. Same event ID as the widget's browser event. The person's
+      // browser details were saved on the contact when they applied.
+      if (!p.old_invitee && p.uri) {
+        const c = await findAdvisorContact(email);
+        if (c?.tags.includes("advisor-fit")) {
+          await sendMetaEvents([
+            {
+              name: "Schedule",
+              eventId: scheduleEventId(p.uri),
+              sourceUrl: c.fields.meta_page_url || "https://markiting.agency/advisors",
+              user: {
+                email,
+                phone: c.phone,
+                firstName: c.firstName,
+                lastName: c.lastName,
+                city: c.fields.office_city,
+                ip: c.fields.meta_client_ip,
+                userAgent: c.fields.meta_user_agent,
+                fbp: c.fields.meta_fbp,
+                fbc: c.fields.meta_fbc,
+              },
+            },
+          ]);
+        }
+      }
+    } else if (event.event === "invitee.canceled" && !p.rescheduled) {
+      await syncAdvisorContact({
+        email,
+        fields: {},
+        removeTags: ["advisor-booked", "advisor-precall"],
+        addTags: ["advisor-cancelled"],
+      });
+    }
     if (event.event === "invitee.created") {
       ok = await pushAdvisorEvent({
         type: "booking",
@@ -311,6 +380,8 @@ export async function POST(req: Request) {
         rescheduleUrl: p.reschedule_url ?? null,
         cancelUrl: p.cancel_url ?? null,
         rescheduled: Boolean(p.old_invitee),
+        timezone: p.timezone ?? null,
+        joinUrl: p.scheduled_event?.location?.join_url ?? null,
       });
     } else if (event.event === "invitee.canceled" && !p.rescheduled) {
       ok = await pushAdvisorEvent({

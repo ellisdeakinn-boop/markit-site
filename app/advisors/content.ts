@@ -5,33 +5,36 @@
 // already in the VSL and the ads. Meta reviews this page as part of the ad, so
 // add nothing new without checking it against those files first.
 
+// Copy for the "detail" section on /advisors/booked (moved off /advisors on
+// 2026-12-28). Approved spec: AutmnOS
+// clients/markit/drafts/2026-12-28-landing-page-advisors-booked.md
 export const INCLUDED = [
-  "Ad scripts written for your firm, about the things your best clients worry about",
-  "A camera person at your office for two hours, twice a month. You just read the scripts",
-  "Editing, captions and every size Facebook and Instagram need",
+  "Ad scripts written for your firm, about what your clients worry about",
+  "Filming at your office, where you just read the scripts",
+  "Editing, captions and the sizes Facebook and Instagram need",
   "Your ads run by us, with fresh ones going in when the old ones get tired",
   "A booking page that asks how much people have to invest, so only people at your minimum can book",
-  "Meetings that land straight on your calendar",
-  "A text to everyone who books, within five minutes, plus short videos and emails from you before the meeting",
-  "A review pack for your compliance officer, for every ad, caption and page, before anything goes live",
-  "A report every week: what you spent, who booked, who showed up, and every new client we can trace back to our ads",
+  "Meetings that go straight onto your calendar",
+  "A text to everyone who books, plus short videos and emails from you before the meeting",
+  "A review pack for your compliance officer before anything goes live",
+  "A weekly report on what you spent, who booked and who showed up",
 ];
 
 export const STEPS = [
   {
     k: "01",
     t: "The ad does the targeting",
-    d: "Since January 2025, money ads in the US can't pick people by zip code, and picking by age is limited. So the ad itself has to find the right person. We write yours about what your best clients worry about, like retirement income, when to take Social Security, and making their savings last. And it's you on camera.",
+    d: "We write your ads about what your clients worry about, like when to take Social Security and making their savings last, and it's you on camera.",
   },
   {
     k: "02",
     t: "The form does the screening",
-    d: "Before anyone can book, they tell us how much they have to invest. If it's under your minimum, the least a client needs to work with you, they can't book.",
+    d: "Before anyone can book, they tell us how much they have to invest, and if it's under your minimum, they can't book.",
   },
   {
     k: "03",
     t: "The calendar does the booking",
-    d: "The right people pick a time, and it goes straight onto your calendar. Then they get a text, plus short videos and emails from you, so they show up already knowing you.",
+    d: "The right people pick a time and it goes straight onto your calendar, then they get a text, plus short videos and emails from you, so they show up already knowing you.",
   },
 ];
 
@@ -57,7 +60,13 @@ export const FAQ = [
 // The application. Order follows the Haynes application canon:
 // Q1 easy and useful on the call, Q2 the direct financial qualifier,
 // Q3 onward only what Ellis uses on the call and in follow-up.
-export type Question = { key: string; q: string; options: string[] };
+export type Question = {
+  key: string;
+  q: string;
+  options: string[];
+  /** Asked only when this returns true for the answers so far. */
+  onlyIf?: (a: Answers) => boolean;
+};
 
 export const QUESTIONS: Question[] = [
   {
@@ -102,6 +111,13 @@ export const QUESTIONS: Question[] = [
     options: ["Under $50M", "$50M to $150M", "$150M to $500M", "$500M or more"],
   },
   {
+    // Under $50M can still qualify on revenue ($50M at a 1% fee is about $500K a year).
+    key: "revenue",
+    q: "Roughly how much does your firm bring in each year?",
+    options: ["Under $500K", "$500K to $1M", "$1M or more"],
+    onlyIf: (a) => a.aum === 0,
+  },
+  {
     key: "minimum",
     q: "What's your typical client minimum?",
     options: ["Under $250K", "$250K to $500K", "$500K to $1M", "$1M or more"],
@@ -127,18 +143,16 @@ export type Route = "fit" | "check" | "out";
 // out   = "too expensive", decline screen, never pixeled
 export function routeFor(a: Answers): Route {
   if (a.invest === 2) return "out";
-  const ownerOrPartner = a.role === 0 || a.role === 1;
+  // Qualified = $50M+ managed, or under $50M but $500K+ a year in revenue.
   const aum50Plus = a.aum !== undefined && a.aum >= 1;
-  const canFilm = a.filming === 0 || a.filming === 1;
-  return ownerOrPartner && aum50Plus && canFilm ? "fit" : "check";
+  const revenue500Plus = a.aum === 0 && a.revenue !== undefined && a.revenue >= 1;
+  return aum50Plus || revenue500Plus ? "fit" : "check";
 }
 
 /** Why a "check" booking failed, for the label Ellis sees. */
 export function checkReasons(a: Answers): string[] {
   const out: string[] = [];
-  if (!(a.role === 0 || a.role === 1)) out.push("not an owner");
-  if (a.aum === 0) out.push("under $50M");
-  if (a.filming === 2) out.push("no filming");
+  if (a.aum === 0 && !(a.revenue !== undefined && a.revenue >= 1)) out.push("under $50M and under $500K a year");
   return out;
 }
 
@@ -147,3 +161,6 @@ export function answerText(a: Answers, key: string): string {
   const i = a[key];
   return q && i !== undefined ? q.options[i] : "";
 }
+
+/** Is question i asked, given the answers so far? */
+export const isAsked = (i: number, a: Answers) => !QUESTIONS[i].onlyIf || QUESTIONS[i].onlyIf!(a);

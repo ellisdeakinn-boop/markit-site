@@ -1,74 +1,50 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { track } from "@vercel/analytics";
+import WistiaPlayer from "./WistiaPlayer";
 
-// The VSL. Set NEXT_PUBLIC_ADVISOR_VSL_SRC to the recorded video (an mp4 URL)
-// once Ellis has filmed it. Until then the frame shows Ellis's portrait with a
-// "recording" label, so the page can be reviewed end to end.
-const VSL_SRC = process.env.NEXT_PUBLIC_ADVISOR_VSL_SRC;
+// The VSL, hosted on Wistia. To swap the video, change the media ID.
+const VSL_ID = "hzn9aaummf";
+
+// Watch milestones, by share of the video actually watched (Wistia's
+// percentWatched, so skipping ahead doesn't count). Sent once per visit as
+// "VSL watch" in Vercel Analytics, next to the "Application step" events.
+const MILESTONES = [10, 25, 50, 75, 90];
+
+type Player = HTMLElement & { percentWatched?: number };
 
 export default function VslPlayer() {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [muted, setMuted] = useState(true);
+  const wrap = useRef<HTMLDivElement>(null);
 
-  if (!VSL_SRC) {
-    return (
-      <div className="relative w-full aspect-video rounded-[10px] overflow-hidden bg-black">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/founders/ellis.jpg"
-          alt="Ellis Deakin, co-founder of Markit"
-          className="absolute inset-0 w-full h-full object-cover object-[50%_30%] opacity-80"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-        <div className="absolute left-3 right-3 bottom-3 sm:left-5 sm:right-5 sm:bottom-5 flex items-end justify-between gap-3 text-white text-left">
-          <div>
-            <p className="hidden min-[420px]:block font-mono text-[11px] uppercase tracking-[0.08em] text-white/70">
-              Video / about 9 min
-            </p>
-            <p className="font-serif text-[15px] sm:text-xl md:text-2xl mt-1">
-              Ellis on how it works
-            </p>
-          </div>
-          <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.08em] bg-white text-black px-1.5 py-0.5 sm:px-2 sm:py-1">
-            Recording
-          </span>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    const el = wrap.current?.querySelector<Player>("wistia-player");
+    if (!el) return;
+    const sent = new Set<string>();
+    const send = (point: string) => {
+      if (sent.has(point)) return;
+      sent.add(point);
+      track("VSL watch", { point });
+    };
+    const onPlay = () => send("00 play");
+    const onTime = () => {
+      const pct = (el.percentWatched ?? 0) * 100;
+      for (const m of MILESTONES) if (pct >= m) send(`${String(m).padStart(2, "0")}%`);
+    };
+    const onEnd = () => send("100% ended");
+    el.addEventListener("play", onPlay);
+    el.addEventListener("time-update", onTime);
+    el.addEventListener("ended", onEnd);
+    return () => {
+      el.removeEventListener("play", onPlay);
+      el.removeEventListener("time-update", onTime);
+      el.removeEventListener("ended", onEnd);
+    };
+  }, []);
 
   return (
-    <div className="relative w-full aspect-video rounded-[10px] overflow-hidden bg-black">
-      <video
-        ref={ref}
-        src={VSL_SRC}
-        poster="/founders/ellis.jpg"
-        autoPlay
-        muted
-        playsInline
-        controls={!muted}
-        preload="metadata"
-        className="absolute inset-0 w-full h-full object-cover"
-      />
-      {muted && (
-        <button
-          type="button"
-          onClick={() => {
-            const v = ref.current;
-            if (!v) return;
-            v.muted = false;
-            v.currentTime = 0;
-            void v.play();
-            setMuted(false);
-          }}
-          className="absolute inset-0 flex items-center justify-center bg-black/25 text-white"
-        >
-          <span className="inline-flex items-center gap-2 rounded-[6px] bg-[var(--brand-blue)] px-5 py-3 text-sm font-medium">
-            Click for sound <span aria-hidden>→</span>
-          </span>
-        </button>
-      )}
+    <div ref={wrap} className="relative w-full aspect-video rounded-[10px] overflow-hidden bg-black">
+      <WistiaPlayer id={VSL_ID} />
     </div>
   );
 }

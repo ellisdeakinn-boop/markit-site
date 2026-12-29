@@ -24,9 +24,27 @@ declare global {
 
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
-export function track(event: string, custom = false) {
+// eventId matches the server's Conversions API event, so Meta counts it once.
+export function track(event: string, custom = false, eventId?: string) {
   if (typeof window === "undefined" || !window.fbq) return;
-  window.fbq(custom ? "trackCustom" : "track", event);
+  if (eventId) window.fbq(custom ? "trackCustom" : "track", event, {}, { eventID: eventId });
+  else window.fbq(custom ? "trackCustom" : "track", event);
+}
+
+function cookie(name: string): string {
+  const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return m ? decodeURIComponent(m[1]) : "";
+}
+
+/** Meta's browser and click IDs, for the server events. fbc falls back to the ad click in the URL. */
+export function metaBrowserIds(): { fbp: string; fbc: string } {
+  if (typeof document === "undefined") return { fbp: "", fbc: "" };
+  let fbc = cookie("_fbc");
+  if (!fbc) {
+    const clickId = new URLSearchParams(window.location.search).get("fbclid");
+    if (clickId) fbc = `fb.1.${Date.now()}.${clickId}`;
+  }
+  return { fbp: cookie("_fbp"), fbc };
 }
 
 // view=false loads the pixel without page events (used on /advisors/booked).

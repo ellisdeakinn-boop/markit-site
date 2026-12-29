@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import AdvisorApplication from "./AdvisorApplication";
+import { captureAttribution } from "./attribution";
 
 // The application + Calendly calendar in a pop-up. Every "Apply" button on
 // /advisors is a plain <a href="#apply"> (so it still works without JS); this
@@ -15,6 +16,9 @@ export default function ApplyModal() {
   const [mounted, setMounted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
+
+  // Remember the ad this visit came from (sent with the application).
+  useEffect(() => captureAttribution(), []);
 
   // Catch every Apply link on the page.
   useEffect(() => {

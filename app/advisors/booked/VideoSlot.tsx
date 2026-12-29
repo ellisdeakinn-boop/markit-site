@@ -1,6 +1,8 @@
-// One video on /advisors/booked. With a src it plays; without one it shows a
-// placeholder frame (Ellis's portrait, the title and a play mark) so the page
-// layout is final before the uploads are in. Fill the srcs in ../videos.ts.
+import WistiaPlayer from "../WistiaPlayer";
+
+// One video on /advisors/booked. With a Wistia ID it plays; without one it
+// shows a placeholder frame (Ellis's portrait, the title and a play mark).
+// Fill the IDs in ../videos.ts.
 
 export default function VideoSlot({
   src,
@@ -15,15 +17,9 @@ export default function VideoSlot({
 }) {
   if (src) {
     return (
-      <video
-        src={src}
-        poster="/founders/ellis.jpg"
-        controls
-        playsInline
-        preload="metadata"
-        className="w-full aspect-video bg-black object-cover"
-        aria-label={title}
-      />
+      <div className="w-full aspect-video bg-black" aria-label={title}>
+        <WistiaPlayer id={src} />
+      </div>
     );
   }
   return (

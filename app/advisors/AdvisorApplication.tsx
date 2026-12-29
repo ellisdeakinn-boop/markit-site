@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   QUESTIONS,
-  answerText,
-  checkReasons,
   routeFor,
+  isAsked,
   type Answers,
-  type Route,
 } from "./content";
-import { track } from "./pixel";
+import { readAttribution } from "./attribution";
+import { track, metaBrowserIds } from "./pixel";
+import { applicationEventIds, scheduleEventId } from "./meta-ids";
+import { track as trackStep } from "@vercel/analytics";
 
 // Application and calendar in ONE step (Haynes: splitting them loses about half
 // of qualified applicants). One question per screen, contact details last, a
@@ -66,14 +67,6 @@ function loadCalendly(): Promise<void> {
   });
 }
 
-/** One-line firm summary Ellis sees on the booking (Calendly custom answer a1). */
-function summaryLine(a: Answers, route: Route, firm: string): string {
-  const tag = route === "fit" ? "[FIT]" : `[CHECK: ${checkReasons(a).join(", ")}]`;
-  return [tag, firm, answerText(a, "aum"), answerText(a, "setup"), answerText(a, "source")]
-    .filter(Boolean)
-    .join(" | ");
-}
-
 const inputCls =
   "w-full rounded-[10px] border border-[var(--border)] bg-white px-4 py-3 text-base text-black placeholder:text-black/35 shadow-[0_1px_2px_rgba(16,24,40,0.06)] transition-shadow focus:outline-none focus:border-[var(--brand-blue)]";
 
@@ -92,26 +85,61 @@ export default function AdvisorApplication() {
   const headRef = useRef<HTMLParagraphElement>(null);
   const route = routeFor(answers);
 
-  const total = QUESTIONS.length;
+  const LAST = QUESTIONS.length - 1;
+  // Only questions this applicant is asked count (revenue shows for under $50M).
+  const total = QUESTIONS.filter((_, i) => isAsked(i, answers)).length;
+  const number = QUESTIONS.slice(0, step + 1).filter((_, i) => isAsked(i, answers)).length;
   const progress =
-    phase === "questions" ? step / total : phase === "film-city" ? (total - 0.5) / total : 1;
+    phase === "questions" ? (number - 1) / total : phase === "film-city" ? (total - 0.5) / total : 1;
 
   // Move focus to the new screen's heading so keyboard and screen reader users follow along.
   useEffect(() => {
     headRef.current?.focus({ preventScroll: true });
   }, [phase, step]);
 
+  // Drop-off tracking: one Vercel Analytics event per screen reached, once per
+  // visit (going back and forward doesn't count twice). Stage names keep the
+  // question's fixed position, so "Q06 revenue" is always the revenue question.
+  // Vercel dashboard: Analytics, Events, "Application step", break down by stage.
+  const seen = useRef(new Set<string>());
+  useEffect(() => {
+    const stage =
+      phase === "questions"
+        ? `Q${String(step + 1).padStart(2, "0")} ${QUESTIONS[step].key}`
+        : {
+            "film-city": "S1 office city",
+            contact: "S2 contact details",
+            calendar: "S3 calendar",
+            booked: "S4 booked",
+            declined: "X declined (budget)",
+          }[phase];
+    if (seen.current.has(stage)) return;
+    seen.current.add(stage);
+    // Route (fit or check) only means something once all questions are answered.
+    trackStep("Application step", phase === "calendar" || phase === "booked" ? { stage, route } : { stage });
+  }, [phase, step, route]);
+
   // Mount the Calendly widget once we reach the calendar screen.
   useEffect(() => {
     if (phase !== "calendar" || !calRef.current) return;
     const el = calRef.current;
-    const params = new URLSearchParams({
+    // The advisor event's first custom question (a1) is Phone, so a1 carries the
+    // mobile in +1 form. The firm summary already reaches GHL and the hub from
+    // the application, so it no longer rides on the booking.
+    const digits = contact.phone.replace(/\D/g, "");
+    const phone = digits.length === 10 ? `+1${digits}` : digits ? `+${digits}` : "";
+    const fields: Record<string, string> = {
       name: `${contact.first_name} ${contact.last_name}`.trim(),
       email: contact.email,
-      a1: summaryLine(answers, route, contact.firm),
+      a1: phone,
       primary_color: "0074ff",
       hide_gdpr_banner: "1",
-    });
+    };
+    // Calendly reads "+" literally, so spaces must be %20 (URLSearchParams uses "+").
+    const params = Object.entries(fields)
+      .filter(([, v]) => v)
+      .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+      .join("&");
     const url = `${CALENDLY_URL}${CALENDLY_URL.includes("?") ? "&" : "?"}${params}`;
     loadCalendly().then(() => {
       el.innerHTML = "";
@@ -124,9 +152,13 @@ export default function AdvisorApplication() {
     if (phase !== "calendar") return;
     const onMsg = (e: MessageEvent) => {
       if (!e.origin.includes("calendly.com")) return;
-      const data = e.data as { event?: string } | undefined;
+      const data = e.data as
+        | { event?: string; payload?: { invitee?: { uri?: string } } }
+        | undefined;
       if (data?.event === "calendly.event_scheduled") {
-        if (route === "fit") track("Schedule");
+        // Same ID the Calendly webhook gives its server Schedule event.
+        const invitee = data.payload?.invitee?.uri;
+        if (route === "fit") track("Schedule", false, invitee ? scheduleEventId(invitee) : undefined);
         setPhase("booked");
         // Then on to the confirmation page (videos and prep). Client-side
         // navigation keeps the pixel loaded, so the Schedule event still sends.
@@ -139,7 +171,12 @@ export default function AdvisorApplication() {
 
   function choose(i: number) {
     const q = QUESTIONS[step];
-    const next = { ...answers, [q.key]: i };
+    // Drop answers to questions an earlier answer no longer asks (revenue after $50M+).
+    const next: Answers = Object.fromEntries(
+      Object.entries({ ...answers, [q.key]: i }).filter(([k], _, all) =>
+        isAsked(QUESTIONS.findIndex((x) => x.key === k), Object.fromEntries(all)),
+      ),
+    );
     setAnswers(next);
     setError("");
     if (q.key === "invest" && i === 2) {
@@ -150,19 +187,21 @@ export default function AdvisorApplication() {
       setPhase(i === 2 ? "contact" : "film-city");
       return;
     }
-    setStep(step + 1);
+    let n = step + 1;
+    while (n < LAST && !isAsked(n, next)) n++;
+    setStep(n);
   }
 
   function back() {
     setError("");
     if (phase === "contact") {
       setPhase(answers.filming === 2 ? "questions" : "film-city");
-      if (answers.filming === 2) setStep(total - 1);
+      if (answers.filming === 2) setStep(LAST);
       return;
     }
     if (phase === "film-city") {
       setPhase("questions");
-      setStep(total - 1);
+      setStep(LAST);
       return;
     }
     if (phase === "declined") {
@@ -170,7 +209,9 @@ export default function AdvisorApplication() {
       setStep(1);
       return;
     }
-    if (step > 0) setStep(step - 1);
+    let p = step - 1;
+    while (p > 0 && !isAsked(p, answers)) p--;
+    if (step > 0) setStep(p);
   }
 
   async function submitContact(e: React.FormEvent) {
@@ -190,13 +231,29 @@ export default function AdvisorApplication() {
     }
     setError("");
     setSending(true);
+    // One ID per application, shared by the pixel and the server events.
+    const eventBase = crypto.randomUUID();
+    const ids = applicationEventIds(eventBase);
+    let timezone = "";
+    try {
+      timezone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+    } catch {
+      /* older browsers: GHL falls back to the account zone */
+    }
     // Partial submit: capture the application before the calendar, so a
     // qualified firm that doesn't book is never lost. Never blocks booking.
     try {
       await fetch("/api/advisor-application", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers, route, city, contact }),
+        body: JSON.stringify({
+          answers,
+          route,
+          city,
+          contact,
+          attribution: readAttribution(),
+          meta: { eventId: eventBase, timezone, pageUrl: window.location.href, ...metaBrowserIds() },
+        }),
       });
     } catch {
       /* booking continues regardless */
@@ -205,8 +262,8 @@ export default function AdvisorApplication() {
     // Only ideal-fit applications reach the pixel (02-application-booking-confirmation.md):
     // "check" and "out" never report back, so Meta learns from the right firms only.
     if (route === "fit") {
-      track("SubmitApplication");
-      track("QualifiedApplication", true);
+      track("SubmitApplication", false, ids.submit);
+      track("QualifiedApplication", true, ids.qualified);
     }
     setPhase("calendar");
   }
@@ -223,6 +280,7 @@ export default function AdvisorApplication() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          attribution: readAttribution(),
           answers,
           route: "out",
           city: "",
@@ -249,7 +307,7 @@ export default function AdvisorApplication() {
       <div className="p-6 sm:p-10 lg:p-12">
         <div className="relative flex items-center justify-center gap-4 mb-6 min-h-6">
           <p className="eyebrow">
-            {phase === "questions" && `Question ${step + 1} of ${total}`}
+            {phase === "questions" && `Question ${number} of ${total}`}
             {phase === "film-city" && `Question ${total} of ${total}`}
             {phase === "contact" && "Your details"}
             {phase === "calendar" && "Last step"}
