@@ -1,4 +1,4 @@
-// LEGAL TEMPLATE — Reviewed by no one yet. Have a licensed Arizona attorney
+// LEGAL TEMPLATE: reviewed by no one yet. Have a licensed Arizona attorney
 // review before this goes live in production. Plain-language template only.
 
 import type { Metadata } from "next";

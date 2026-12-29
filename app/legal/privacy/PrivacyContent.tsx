@@ -1,7 +1,7 @@
 // Body of the Privacy Policy, shared by /legal/privacy (main site) and
 // /advisors/privacy (the advisor funnel, which links back to /advisors).
 
-export const PRIVACY_UPDATED = "May 21, 2026";
+export const PRIVACY_UPDATED = "December 29, 2026";
 
 export default function PrivacyContent() {
   return (
@@ -64,7 +64,9 @@ export default function PrivacyContent() {
           <strong>Service providers</strong> we use to operate the business
           (e.g. Calendly for scheduling, Google Workspace for email, hosting
           and analytics providers, payment processors). Each is bound by its
-          own privacy commitments.
+          own privacy commitments. When you run our free AI audit, your
+          business name, website, service and town (never your contact
+          details) are sent to AI providers such as Anthropic to run it.
         </li>
         <li>
           <strong>Authorities</strong> when required by law, subpoena, or
@@ -75,6 +77,18 @@ export default function PrivacyContent() {
           or asset sale, in which case we will give notice on this page.
         </li>
       </ul>
+
+      <h2>Text messages (SMS)</h2>
+      <p>
+        If you give us your mobile number and agree to receive texts, we may
+        text you about your request and our services. Message frequency
+        varies. Message and data rates may apply. Reply STOP to opt out at any
+        time, or HELP for help. Agreeing to texts is not a condition of buying
+        anything. Mobile numbers and text consent are never shared with, sold
+        or rented to third parties or affiliates for their marketing. The
+        sharing listed above does not include text messaging originator
+        opt-in data and consent.
+      </p>
 
       <h2>Cookies and tracking</h2>
       <p>

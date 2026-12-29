@@ -59,6 +59,8 @@ export async function syncAdvisorContact(c: {
   website?: string;
   /** IANA zone (America/Chicago). The workflows send in the lead's own hours. */
   timezone?: string;
+  /** Lead source shown in GHL. Defaults to the advisors page. */
+  source?: string;
   fields: Fields;
   removeTags?: string[];
   addTags?: string[];
@@ -82,7 +84,7 @@ export async function syncAdvisorContact(c: {
         companyName: c.companyName,
         website: c.website,
         timezone: c.timezone ? safeTzOrEmpty(c.timezone) : undefined,
-        source: "markiting.agency/advisors",
+        source: c.source ?? "markiting.agency/advisors",
       }).filter(([, v]) => v),
     );
     const res = await ghl("POST", "/contacts/upsert", { ...contact, customFields });
