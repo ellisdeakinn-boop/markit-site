@@ -1,0 +1,190 @@
+/* AI audit page: motion and emphasis. Everything here is scoped with .aa- */
+
+@property --aa-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* Gradient headline words */
+.aa-grad {
+  background: linear-gradient(90deg, var(--brand-lime) 0%, var(--brand-sky) 55%, var(--brand-blue) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: aa-pan 6s ease-in-out infinite alternate;
+}
+@keyframes aa-pan {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* Spinning glow ring around the form card */
+.aa-ring {
+  position: relative;
+  border-radius: 28px;
+  padding: 2px;
+  background: conic-gradient(from var(--aa-angle), var(--brand-blue), var(--brand-lime), var(--brand-sky), var(--brand-blue));
+  animation: aa-spin 5s linear infinite;
+  box-shadow: 0 0 60px -10px rgba(0, 116, 255, 0.65), 0 0 120px -40px rgba(110, 255, 62, 0.45);
+}
+.aa-ring > * {
+  border-radius: 26px;
+}
+@keyframes aa-spin {
+  to { --aa-angle: 360deg; }
+}
+
+/* The main button: lime, glowing, shimmering, arrow nudging */
+.aa-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--brand-lime);
+  color: #000;
+  box-shadow: 0 10px 30px -8px rgba(110, 255, 62, 0.7), inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+  animation: aa-pulse 2.4s ease-in-out infinite;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+.aa-cta:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 16px 40px -8px rgba(110, 255, 62, 0.9), inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+}
+.aa-cta:active {
+  transform: translateY(1px) scale(0.99);
+}
+.aa-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: aa-shine 3.2s ease-in-out infinite;
+}
+.aa-cta .aa-arrow {
+  display: inline-block;
+  animation: aa-nudge 1.4s ease-in-out infinite;
+}
+.aa-cta:disabled {
+  animation: none;
+  opacity: 0.7;
+}
+@keyframes aa-pulse {
+  0%, 100% { box-shadow: 0 10px 30px -8px rgba(110, 255, 62, 0.55), 0 0 0 0 rgba(110, 255, 62, 0.45), inset 0 -3px 0 rgba(0, 0, 0, 0.12); }
+  50% { box-shadow: 0 10px 30px -8px rgba(110, 255, 62, 0.8), 0 0 0 10px rgba(110, 255, 62, 0), inset 0 -3px 0 rgba(0, 0, 0, 0.12); }
+}
+@keyframes aa-shine {
+  0%, 55% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+@keyframes aa-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+
+/* Shake a field the visitor still needs to fill */
+.aa-shake {
+  animation: aa-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes aa-shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-6px); }
+  40%, 60% { transform: translateX(6px); }
+}
+
+/* Step switch */
+.aa-step {
+  animation: aa-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes aa-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Scroll reveal */
+.aa-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 800ms cubic-bezier(0.16, 1, 0.3, 1), transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.aa-reveal.aa-on {
+  opacity: 1;
+  transform: none;
+}
+
+/* Cards lift on hover */
+.aa-lift {
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1), border-color 300ms;
+}
+.aa-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 24px 50px -30px rgba(0, 116, 255, 0.55);
+  border-color: rgba(0, 116, 255, 0.5);
+}
+
+/* Chat demo */
+.aa-type {
+  clip-path: inset(0 100% 0 0);
+  animation: aa-typing 2.4s steps(40, end) 0.3s forwards;
+}
+@keyframes aa-typing { to { clip-path: inset(0 0 0 0); } }
+.aa-pop {
+  opacity: 0;
+  animation: aa-in 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.aa-dots span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 2px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: aa-dot 1s ease-in-out infinite;
+}
+.aa-dots span:nth-child(2) { animation-delay: 0.15s; }
+.aa-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes aa-dot {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+.aa-blink {
+  animation: aa-blinkring 1.6s ease-in-out infinite;
+}
+.aa-pop.aa-blink {
+  animation: aa-in 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards, aa-blinkring 1.6s ease-in-out infinite;
+}
+@keyframes aa-blinkring {
+  0%, 100% { border-color: rgba(255, 90, 90, 0.35); }
+  50% { border-color: rgba(255, 90, 90, 0.95); }
+}
+
+/* Loading bar */
+.aa-bar {
+  animation: aa-fill 60s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+@keyframes aa-fill {
+  from { width: 4%; }
+  to { width: 94%; }
+}
+
+/* Once the audit has run, the buttons that send people back to the form go away */
+body[data-aa-done] .aa-hide-done {
+  display: none;
+}
+
+/* Sticky bar slide */
+.aa-sticky {
+  transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa-grad, .aa-ring, .aa-cta, .aa-cta::after, .aa-cta .aa-arrow, .aa-type, .aa-pop, .aa-dots span, .aa-blink, .aa-step, .aa-shake {
+    animation: none !important;
+  }
+  .aa-type { clip-path: none; }
+  .aa-pop { opacity: 1; }
+  .aa-reveal { opacity: 1; transform: none; transition: none; }
+}
