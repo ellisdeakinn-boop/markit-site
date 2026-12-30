@@ -22,7 +22,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_50%_at_50%_0%,rgba(0,116,255,0.5)_0%,rgba(0,116,255,0)_70%)]"
       />
-      <div className="relative mx-auto max-w-[820px] px-5 pt-5 pb-16 text-center">
+      <div className="relative mx-auto max-w-[1040px] px-4 sm:px-5 pt-5 pb-16 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand-v2/wordmark-white.png" alt="Markit" className="mx-auto h-5 w-auto" />
         <h1 className="mx-auto mt-8 max-w-[700px] text-[30px] sm:text-[48px] font-bold leading-[1.05] tracking-[-0.03em] text-balance">
@@ -31,7 +31,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
         <p className="mx-auto mt-4 max-w-[560px] text-[16px] sm:text-[19px] leading-relaxed text-white/85 text-balance">
           It&apos;s a 30 minute call. We&apos;ll go through your audit, what we&apos;d fix first and what we&apos;d do after that.
         </p>
-        <div className="aa-ring mx-auto mt-8 max-w-[740px]">
+        <div className="aa-ring mx-auto mt-8 max-w-[964px]">
           <BookingWidget firstName={one(q.first_name)} email={one(q.email)} phone={one(q.phone)} />
         </div>
       </div>
