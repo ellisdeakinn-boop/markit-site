@@ -14,7 +14,7 @@ const sx = (o: React.CSSProperties) => o;
 // Rendered bare (no site header or footer) via BARE_ROUTES in ChromeGate.tsx.
 
 export const metadata: Metadata = {
-  title: "Free AI Audit: See Who AI Recommends In Your Town",
+  title: "Free AI Audit: Is AI Sending Your Customers To A Competitor?",
   description:
     "Put in your business and see, in about a minute, whether AI assistants recommend you when your customers ask who to call in your town.",
 };
@@ -93,12 +93,12 @@ export default function AiAuditPage() {
             Free AI audit<span className="hidden sm:inline"> for local businesses and small firms</span>
           </p>
           <h1 className="mx-auto mt-3 sm:mt-6 max-w-[980px] text-[27px] sm:text-[54px] lg:text-[66px] font-bold leading-[1.02] tracking-[-0.035em] text-balance">
-            See <span className="aa-grad">Who AI Recommends</span> When Your Customers Ask Who To Call In Your Town
+            When Customers Ask AI Who To Call, Is It <span className="aa-grad">Sending Them To Your Competitor?</span>
           </h1>
           <p className="mx-auto mt-3 sm:mt-6 max-w-[640px] text-[15px] sm:text-[20px] leading-snug sm:leading-relaxed text-white/85 text-balance">
-            When someone asks an AI assistant who to hire, it gives back a short list of names. Put in
-            your business and in about a minute we&apos;ll show you <strong className="text-white">if you&apos;re on it</strong>, and{" "}
-            <strong className="text-white">who is if you&apos;re not</strong>.
+            AI gives back a short list of names. Put in your business and in about a minute we&apos;ll show
+            you <strong className="text-white">if you&apos;re on it</strong>, <strong className="text-white">who is if you&apos;re not</strong>, and{" "}
+            <strong className="text-[var(--brand-lime)]">the mistakes on your site that keep AI from naming you</strong>.
           </p>
           <div id="audit" className="mt-5 sm:mt-10 scroll-mt-6">
             <AuditApp />
