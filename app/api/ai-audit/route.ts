@@ -7,6 +7,7 @@
 import { Resend } from "resend";
 import { runAudit, liveEngines, ENGINE_LABEL, type AuditInput, type AuditResult } from "../../lib/ai-audit";
 import { syncAdvisorContact } from "../../lib/ghl";
+import { bookingLink } from "../../ai-audit/booking";
 import { precallRecipients, precallFrom } from "../../lib/notify";
 
 export const runtime = "nodejs";
@@ -97,8 +98,28 @@ export async function POST(req: Request) {
   await early;
 
   const summary = `AI named them in ${result.hits} of ${result.total} answers (${result.engines.map((e) => ENGINE_LABEL[e]).join(", ")}). Site ${result.siteScore ?? "-"}/100.`;
+  // The follow-up emails in GHL merge these fields, so every line they show is worked out here.
+  const firstFail = result.site.find((c) => !c.ok);
+  const fixLine = firstFail
+    ? `${firstFail.label}: ${firstFail.fix}`
+    : result.site.length === 0
+      ? "Add your website and run it again to see what to fix first on your site."
+      : "Your site passed every check we ran, so the next place to look is your Google profile and listings.";
   const ghl = syncAdvisorContact({
     ...contact,
+    fields: {
+      ai_audit_service: input.service,
+      ai_audit_city: input.city,
+      ai_audit_state: input.state,
+      ai_audit_engine: result.engines.length === 1 ? ENGINE_LABEL[result.engines[0]] : "AI",
+      ai_audit_hits: String(result.hits),
+      ai_audit_total: String(result.total),
+      ai_audit_top_competitor: result.instead[0]?.name ?? "another business",
+      ai_audit_competitors: result.instead.map((x) => x.name).join(", "),
+      ai_audit_fix_line: fixLine,
+      ai_audit_site_score: result.siteScore === null ? "" : String(result.siteScore),
+      ai_audit_booking_link: bookingLink({ firstName, email, phone }),
+    },
     addTags: ["ai-audit", ...consentTags, result.hits === 0 ? "ai-audit-not-named" : "ai-audit-named"],
   });
   const mail = (async () => {

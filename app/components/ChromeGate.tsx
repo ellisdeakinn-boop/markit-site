@@ -16,6 +16,7 @@ const BARE_ROUTES = [
   "/post-booking",
   "/advisors",
   "/ai-audit",
+  "/ai-audit/book",
   "/advisors/privacy",
   "/advisors/terms",
   "/advisors/booked",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import BookingWidget from "./BookingWidget";
 
 // Style objects go through sx() so no double braces end up in the source.
 const sx = (o: React.CSSProperties) => o;
@@ -280,7 +281,7 @@ function ResultView({
   onHelp,
 }: {
   r: Result;
-  f: { business: string; city: string; service: string; phone: string };
+  f: { business: string; city: string; service: string; phone: string; firstName: string; email: string };
   top: React.RefObject<HTMLDivElement | null>;
   interest: "idle" | "sending" | "sent" | "failed";
   onHelp: () => void;
@@ -454,9 +455,17 @@ function ResultView({
           </p>
           <div className="mt-8">
             {interest === "sent" ? (
-              <p className="mx-auto max-w-[520px] rounded-2xl bg-[var(--brand-lime)] px-5 py-4 text-[18px] font-bold text-black" role="status">
-                Got it. Someone from Markit will reach out by {f.phone ? "text or email" : "email"} to set up a time.
-              </p>
+              <div className="aa-step" role="status">
+                <p className="mx-auto max-w-[520px] rounded-2xl bg-[var(--brand-lime)] px-5 py-4 text-[18px] font-bold text-black">
+                  Got it. Pick a time for your call below.
+                </p>
+                <div className="mt-6">
+                  <BookingWidget firstName={f.firstName} email={f.email} phone={f.phone} />
+                </div>
+                <p className="mt-4 text-[14px] text-white/85">
+                  It&apos;s a 30 minute call. If none of these times work, someone from Markit will reach out by email.
+                </p>
+              </div>
             ) : interest === "failed" ? (
               <div role="alert">
                 <p className="text-[16px] font-semibold text-white">That didn&apos;t go through. Please try again.</p>
