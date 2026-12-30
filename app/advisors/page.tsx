@@ -3,6 +3,7 @@ import ApplyModal from "./ApplyModal";
 import VslPlayer from "./VslPlayer";
 import Reveal from "./Reveal";
 import { MetaPixel } from "./pixel";
+import FunnelTracking from "./FunnelTracking";
 import { ADV_THEME } from "./theme";
 
 // Slim VSL page (2026-12-28): headline, video, apply. The education (how it
@@ -57,6 +58,7 @@ export default function AdvisorsPage() {
     <div className="adv">
       <style dangerouslySetInnerHTML={{ __html: ADV_THEME }} />
       <MetaPixel />
+      <FunnelTracking />
 
       {/* ---------- Hero: headline, video, CTA ---------- */}
       <section className="on-navy relative text-white bg-[var(--hero-gradient)]">

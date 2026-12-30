@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { track } from "@vercel/analytics";
+import { track as pixelTrack } from "./pixel";
 import WistiaPlayer from "./WistiaPlayer";
 
 // The VSL, hosted on Wistia. To swap the video, change the media ID.
@@ -25,6 +26,9 @@ export default function VslPlayer() {
       if (sent.has(point)) return;
       sent.add(point);
       track("VSL watch", { point });
+      // Meta sees the play and the halfway mark too (custom events).
+      if (point === "00 play") pixelTrack("VSLPlay", true);
+      if (point === "50%") pixelTrack("VSLHalf", true);
     };
     const onPlay = () => send("00 play");
     const onTime = () => {

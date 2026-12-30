@@ -115,6 +115,10 @@ export default function AdvisorApplication() {
           }[phase];
     if (seen.current.has(stage)) return;
     seen.current.add(stage);
+    // Meta gets the two big drop-off points as custom events, for every route:
+    // the first question answered, and reaching the contact details screen.
+    if (stage.startsWith("Q02")) track("FormStart", true);
+    if (stage === "S2 contact details") track("ContactStep", true);
     // Route (fit or check) only means something once all questions are answered.
     trackStep("Application step", phase === "calendar" || phase === "booked" ? { stage, route } : { stage });
   }, [phase, step, route]);
