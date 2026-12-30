@@ -7,7 +7,7 @@ import { AUDIT_CALENDAR_ID, widgetUrl } from "./booking";
 export default function BookingWidget({ firstName, email, phone }: { firstName?: string; email?: string; phone?: string }) {
   return (
     // Times sit beside the dates once the frame is 760px or wider; narrower, GHL stacks them.
-    <div className="mx-auto w-full overflow-hidden rounded-3xl bg-white">
+    <div className="aa-booking mx-auto w-full overflow-hidden rounded-3xl bg-white">
       <iframe
         src={widgetUrl({ firstName, email, phone })}
         title="Pick a time for your AI audit call"

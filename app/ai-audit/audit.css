@@ -175,6 +175,16 @@ body[data-aa-done] .aa-hide-done {
   display: none;
 }
 
+/* GHL's form_embed script sometimes leaves the calendar frame hidden off-screen (a race in its
+   show step). Keep it visible always; the script still sets the height. */
+.aa-booking iframe {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  position: relative !important;
+  left: 0 !important;
+}
+
 /* Sticky bar slide */
 .aa-sticky {
   transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms;
